@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>远程联机 · 安史之乱电子桌游</title>
+<link rel="stylesheet" href="remote.css">
+</head>
+<body>
+<div class="backdrop"></div>
+<main class="remote">
+  <header class="rm-header">
+    <div class="seal">唐</div>
+    <h1>远程联机</h1>
+    <p class="sub">各自执掌一方 · 跨设备轮流对战 · 原版 / 历史版</p>
+    <a class="back-link" href="index.html">← 返回标题</a>
+  </header>
+
+  <section id="fileNotice" class="notice hidden">
+    <h2>最简单：双击「一键联机.cmd」</h2>
+    <p>不用手动启动服务器也不用复制网址：双击后会<strong>自动启动服务器、打开浏览器并创建房间</strong>，把自动生成的邀请链接发给好友即可。</p>
+    <ol>
+      <li>在合集文件夹里双击 <b>一键联机.cmd</b>（桌面上也放了「一键联机-安史之乱.cmd」快捷入口）</li>
+      <li>浏览器会自动打开已创建的房间；点「复制邀请链接」发给好友</li>
+      <li>好友打开邀请链接 → 自动加入 → 双方到齐后自动进入对局 → 点「开始第 1 年」</li>
+    </ol>
+    <p class="small">想自选版本/执掌阵营，可双击 <b>启动远程联机服务器.cmd</b> 后在 <a href="http://localhost:8787/remote.html">http://localhost:8787/remote.html</a> 手动创建。好友需通过你的局域网或公网地址访问本目录。</p>
+  </section>
+
+  <section id="serverNotice" class="notice hidden">
+    <h2>无法连接联机服务器</h2>
+    <p>请先双击文件夹里的 <b>启动远程联机服务器.cmd</b>（或运行 <code>node remote-server.cjs</code>），看到「远程联机服务器已启动」后刷新本页。</p>
+    <p class="small">如果你已经启动服务器仍看到此提示，请确认访问的端口与服务器打印的端口一致（默认 8787）。</p>
+  </section>
+
+  <div id="entryWrap">
+    <section id="entry" class="entry hidden">
+      <div class="entry-col">
+        <h2>创建房间</h2>
+        <p>你当房主，创建后把房间号或邀请链接发给对手。</p>
+        <label>规则版本
+          <select id="createVersion">
+            <option value="original">原版 · 8 回合 755–762</option>
+            <option value="history">历史版 · 9 回合 755–763</option>
+          </select>
+        </label>
+        <label>你执掌
+          <select id="createSide">
+            <option value="tang">唐朝</option>
+            <option value="rebel">叛军</option>
+          </select>
+        </label>
+        <button id="createBtn" class="btn primary">创建房间</button>
+        <p id="createError" class="err"></p>
+      </div>
+      <div class="entry-col">
+        <h2>加入房间</h2>
+        <p>输入房主发来的 4 位房间号，自动执掌另一方。</p>
+        <label>房间号
+          <input id="joinCode" maxlength="8" autocomplete="off" placeholder="例如 7KQ2" style="text-transform:uppercase">
+        </label>
+        <button id="joinBtn" class="btn primary">加入房间</button>
+        <p id="joinError" class="err"></p>
+        <p class="small">收到邀请链接时，房间号会自动填入，点「加入房间」即可。</p>
+      </div>
+    </section>
+
+    <section id="roomPanel" class="room-panel hidden">
+      <div class="room-top">
+        <div>
+          <div class="room-label">房间号</div>
+          <div id="roomCode" class="room-code">----</div>
+        </div>
+        <div class="room-meta">
+          <div id="roomGameVersion"></div>
+          <div id="roomVersion"></div>
+        </div>
+      </div>
+
+      <div class="slots">
+        <div class="slot tang" id="slotTang">
+          <span class="slot-seal">唐</span>
+          <div><b>唐朝</b><div class="slot-state" id="memberTang">等待加入…</div></div>
+        </div>
+        <div class="slot rebel" id="slotRebel">
+          <span class="slot-seal">叛</span>
+          <div><b>叛军</b><div class="slot-state" id="memberRebel">等待加入…</div></div>
+        </div>
+      </div>
+
+      <p id="roomStatus" class="room-status"></p>
+
+      <div class="invite">
+        <label>邀请链接（发给好友）</label>
+        <input id="inviteLink" readonly>
+        <div class="buttons">
+          <button id="copyInvite" class="btn">复制邀请链接</button>
+          <button id="copyCode" class="btn">复制房间号</button>
+        </div>
+        <p id="inviteNote" class="small"></p>
+      </div>
+
+      <div class="actions">
+        <a id="enterGame" class="btn primary big disabled" href="#">进入对局 →</a>
+        <button id="leaveBtn" class="btn ghost">离开大厅</button>
+      </div>
+      <p class="fineprint">
+        进入对局后：<b>只有当前行动方可以操作</b>；你的手牌只有你能看到，对手只显示张数。
+        房主点击「开始第 1 年」；双方各开一个页面，不要关闭。<br>
+        当前行动方负责结算该回合的战斗/补给等全部流程；如遇选择，请用语音或聊天与对手沟通。
+      </p>
+    </section>
+  </div>
+
+  <footer class="rm-footer">
+    <span>联机方式：双方打开同一个服务器地址 → 一人创建房间 → 另一人用邀请链接 / 房间号加入</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var isFile = location.protocol === 'file:';
+  var apiBase = isFile ? 'http://127.0.0.1:8787' : '';
+  var session = null;
+  var pollTimer = null;
+  var lanUrls = [];
+  var query = new URLSearchParams(location.search);
+  var autoHost = query.get('auto') === 'host';
+  var quickMode = query.get('quick') === '1' || autoHost;
+  var autoJoinTried = false;
+  var autoEnterTimer = null;
+
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+  function text(el, s) { el.textContent = s == null ? '' : String(s); }
+
+  // ---------- 文件直接打开：提示走服务器 ----------
+  if (isFile) {
+    show($('fileNotice'), true);
+    $('entryWrap').classList.add('hidden');
+    return;
+  }
+
+  async function pingServer() {
+    try {
+      var r = await fetch(apiBase + '/api/ping', { cache: 'no-store' });
+      if (!r.ok) throw new Error('ping ' + r.status);
+      var d = await r.json();
+      lanUrls = d.lanUrls || [];
+      show($('serverNotice'), false);
+      show($('entry'), true);
+      return true;
+    } catch (e) {
+      show($('serverNotice'), true);
+      show($('entry'), false);
+      return false;
+    }
+  }
+
+  function newSession(data, code) {
+    return {
+      code: code || data.code,
+      token: data.token,
+      side: data.you || data.side,
+      isHost: !!data.isHost,
+      gameVersion: data.gameVersion,
+      quick: !!quickMode
+    };
+  }
+  function saveSession(s) { try { sessionStorage.setItem('anshi_remote_v1_' + s.code, JSON.stringify(s)); } catch (e) {} }
+  function loadSession(code) {
+    try { return JSON.parse(sessionStorage.getItem('anshi_remote_v1_' + code) || 'null'); } catch (e) { return null; }
+  }
+
+  function sideName(s) { return s === 'tang' ? '唐朝' : s === 'rebel' ? '叛军' : ''; }
+
+  function hostForInvite() {
+    var h = location.hostname;
+    if (h && h !== 'localhost' && h !== '127.0.0.1' && h !== '[::1]') return location.origin;
+    if (lanUrls.length) return lanUrls[0];
+    return location.origin;
+  }
+
+  function renderRoom(info) {
+    text($('roomCode'), session.code);
+    text($('roomGameVersion'), '规则版本：' + (info.gameVersion === 'history' ? '历史版 · 9 回合' : '原版 · 8 回合'));
+    text($('roomVersion'), '状态同步 v' + info.version + (info.state ? ' · 对局已开始' : ' · 等待开始'));
+    show($('roomPanel'), true);
+    show($('entry'), false);
+
+    var mt = $('memberTang'), mr = $('memberRebel');
+    mt.textContent = info.members.tang ? '已就位' + (session.side === 'tang' ? ' · 你' : '') : '等待加入…';
+    mr.textContent = info.members.rebel ? '已就位' + (session.side === 'rebel' ? ' · 你' : '') : '等待加入…';
+    $('slotTang').classList.toggle('me', session.side === 'tang');
+    $('slotRebel').classList.toggle('me', session.side === 'rebel');
+    $('slotTang').classList.toggle('waiting', !info.members.tang);
+    $('slotRebel').classList.toggle('waiting', !info.members.rebel);
+
+    var both = info.members.tang && info.members.rebel;
+    if (both) {
+      if (!autoEnterTimer) text($('roomStatus'), info.state ? '双方已到齐，对局进行中 —— 点击下方「进入对局」继续。' : '双方已到齐！点击下方「进入对局」，由房主开始第 1 年。');
+    } else {
+      text($('roomStatus'), '等待另一位玩家加入 —— 把房间号或邀请链接发给对手。');
+    }
+
+    var base = hostForInvite();
+    var inv = base.replace(/\/+$/, '') + '/remote.html?room=' + encodeURIComponent(session.code) + (session.quick ? '&quick=1' : '');
+    $('inviteLink').value = inv;
+    var note = '';
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      note = lanUrls.length
+        ? '当前你是用 localhost 打开的，邀请链接已自动换成局域网地址。好友需在同一 Wi-Fi / 局域网。'
+        : '当前你是用 localhost 打开的，好友无法访问 localhost —— 请把链接里的主机名换成你的局域网或公网 IP。';
+    } else {
+      note = '如果好友不在同一局域网，请把链接里的主机名换成端口映射 / 内网穿透的公网地址（端口保持不变）。';
+    }
+    text($('inviteNote'), note);
+
+    var enter = $('enterGame');
+    enter.href = session.gameVersion + '/index.html?remote=' + session.side +
+      '&room=' + encodeURIComponent(session.code) + '&token=' + encodeURIComponent(session.token) +
+      (session.quick ? '&quick=1' : '');
+    enter.classList.toggle('disabled', !both);
+    enter.setAttribute('aria-disabled', both ? 'false' : 'true');
+
+    // 一键模式：双方到齐后自动进入对局（无需再点按钮）
+    if (both && session.quick && !autoEnterTimer) {
+      var secs = 3;
+      text($('roomStatus'), '双方已到齐！3 秒后自动进入对局…');
+      autoEnterTimer = setInterval(function () {
+        secs -= 1;
+        if (secs <= 0) {
+          clearInterval(autoEnterTimer);
+          autoEnterTimer = null;
+          location.href = enter.href;
+        } else {
+          text($('roomStatus'), '双方已到齐！' + secs + ' 秒后自动进入对局…');
+        }
+      }, 1000);
+    }
+  }
+
+  async function refreshRoom() {
+    if (!session) return;
+    try {
+      var r = await fetch(apiBase + '/api/room/' + encodeURIComponent(session.code) + '?token=' + encodeURIComponent(session.token), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      renderRoom(d);
+    } catch (e) {
+      text($('roomStatus'), '连接中断，正在重试…（请确认联机服务器仍在运行）');
+    }
+  }
+
+  async function createRoom() {
+    text($('createError'), '');
+    $('createBtn').disabled = true;
+    try {
+      var r = await fetch(apiBase + '/api/create', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ side: $('createSide').value, gameVersion: $('createVersion').value })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      try { localStorage.setItem('anshi_remote_prefs', JSON.stringify({ gameVersion: $('createVersion').value, side: $('createSide').value })); } catch (e) {}
+      session = newSession(d, d.code);
+      saveSession(session);
+      if (!pollTimer) pollTimer = setInterval(refreshRoom, 1000);
+      await refreshRoom();
+      refreshRoom();
+    } catch (e) {
+      text($('createError'), '创建失败：' + (e && e.message || e));
+    }
+    $('createBtn').disabled = false;
+  }
+
+  async function joinRoom() {
+    text($('joinError'), '');
+    var code = ($('joinCode').value || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) { text($('joinError'), '请输入 4 位房间号（字母或数字）。'); return; }
+    $('joinBtn').disabled = true;
+    try {
+      var r = await fetch(apiBase + '/api/join', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      session = newSession(d, code);
+      saveSession(session);
+      if (!pollTimer) pollTimer = setInterval(refreshRoom, 1000);
+      await refreshRoom();
+      refreshRoom();
+    } catch (e) {
+      text($('joinError'), '加入失败：' + (e && e.message || e));
+    }
+    $('joinBtn').disabled = false;
+  }
+
+  function copyValue(input, msgEl) {
+    try { input.select(); input.setSelectionRange(0, 99999); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(input.value).catch(function () {});
+    if (msgEl) { text(msgEl, '已复制：' + input.value); setTimeout(function () { text(msgEl, ''); }, 1600); }
+  }
+
+  // ---------- 事件 ----------
+  $('createBtn').addEventListener('click', createRoom);
+  $('joinBtn').addEventListener('click', joinRoom);
+  $('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRoom(); });
+  $('copyInvite').addEventListener('click', function () {
+    copyValue($('inviteLink'), $('inviteNote'));
+    $('inviteNote').textContent = '已复制邀请链接，发给好友即可：' + $('inviteLink').value;
+  });
+  $('copyCode').addEventListener('click', function () {
+    var prev = $('inviteLink').value;
+    $('inviteLink').value = session ? session.code : '';
+    copyValue($('inviteLink'), null);
+    $('inviteLink').value = prev;
+    $('roomStatus').textContent = '已复制房间号：' + (session ? session.code : '');
+  });
+  $('leaveBtn').addEventListener('click', function () {
+    if (session) { try { sessionStorage.removeItem('anshi_remote_v1_' + session.code); } catch (e) {} }
+    location.href = 'remote.html';
+  });
+  $('enterGame').addEventListener('click', function (e) {
+    if (this.classList.contains('disabled')) { e.preventDefault(); }
+  });
+
+  // ---------- 启动 ----------
+  // 记住上次创建房间时选的版本/阵营；一键联机会直接使用上一次的偏好
+  try {
+    var pref = JSON.parse(localStorage.getItem('anshi_remote_prefs') || 'null');
+    if (pref) {
+      if (pref.gameVersion) $('createVersion').value = pref.gameVersion;
+      if (pref.side) $('createSide').value = pref.side;
+    }
+  } catch (e) {}
+
+  async function startAfterPing() {
+    if (autoHost && !session) {
+      await createRoom();
+      return;
+    }
+    var code = (query.get('room') || '').trim().toUpperCase();
+    if (!code) return;
+    $('joinCode').value = code;
+    var saved = loadSession(code);
+    if (saved && saved.token) {
+      session = saved;
+      if (!pollTimer) pollTimer = setInterval(refreshRoom, 1000);
+      refreshRoom();
+    } else if (!autoJoinTried) {
+      autoJoinTried = true;
+      await joinRoom();
+    }
+  }
+
+  (async function init() {
+    var ok = await pingServer();
+    if (ok) { await startAfterPing(); return; }
+    var timer = setInterval(async function () {
+      if (await pingServer()) {
+        clearInterval(timer);
+        await startAfterPing();
+      }
+    }, 1500);
+  })();
+})();
+</script>
+</body>
+</html>

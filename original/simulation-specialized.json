@@ -1,0 +1,178 @@
+{
+  "profiles": {
+    "tang": {
+      "name": "T5_leader",
+      "vp": 7,
+      "leaderOwn": 4,
+      "leaderEnemy": 1.5,
+      "keepLeader": 20,
+      "ownById": {
+        "lilongji": 8,
+        "liheng": 8
+      }
+    },
+    "rebel": {
+      "name": "R4_troops",
+      "vp": 7,
+      "troops": 0.8,
+      "nodes": 0.2,
+      "leaderOwn": 1,
+      "leaderEnemy": 1.5,
+      "keepLeader": 10
+    }
+  },
+  "matches": [
+    {
+      "key": "baseline_vs_baseline",
+      "label": "通用AI vs 通用AI",
+      "games": 800,
+      "seed": 1,
+      "tang": 257,
+      "rebel": 542,
+      "draw": 1,
+      "rates": {
+        "tang": 0.32125,
+        "rebel": 0.6775,
+        "draw": 0.00125
+      },
+      "byWinnerCode": {
+        "rebel|leaders": 338,
+        "tang|leaders": 28,
+        "tang|threeCities": 208,
+        "rebel|threeCities": 162,
+        "rebel|vp": 42,
+        "tang|vp": 21,
+        "draw|vp": 1
+      },
+      "yearCounts": {
+        "1": 141,
+        "2": 164,
+        "3": 157,
+        "4": 107,
+        "5": 70,
+        "6": 49,
+        "7": 22,
+        "8": 90
+      },
+      "avgVp": {
+        "tang": 5.635,
+        "rebel": 8.7025
+      },
+      "seconds": 74.7
+    },
+    {
+      "key": "tang_spec_vs_rebel_base",
+      "label": "唐朝特化AI vs 通用叛军AI",
+      "games": 800,
+      "seed": 1,
+      "tang": 301,
+      "rebel": 497,
+      "draw": 2,
+      "rates": {
+        "tang": 0.37625,
+        "rebel": 0.62125,
+        "draw": 0.0025
+      },
+      "byWinnerCode": {
+        "rebel|leaders": 236,
+        "tang|leaders": 29,
+        "tang|threeCities": 247,
+        "rebel|threeCities": 205,
+        "rebel|vp": 56,
+        "tang|vp": 25,
+        "draw|vp": 2
+      },
+      "yearCounts": {
+        "1": 9,
+        "2": 188,
+        "3": 199,
+        "4": 130,
+        "5": 79,
+        "6": 55,
+        "7": 24,
+        "8": 116
+      },
+      "avgVp": {
+        "tang": 6.61875,
+        "rebel": 10.63125
+      },
+      "seconds": 91
+    },
+    {
+      "key": "tang_base_vs_rebel_spec",
+      "label": "通用唐朝AI vs 叛军特化AI",
+      "games": 800,
+      "seed": 1,
+      "tang": 282,
+      "rebel": 517,
+      "draw": 1,
+      "rates": {
+        "tang": 0.3525,
+        "rebel": 0.64625,
+        "draw": 0.00125
+      },
+      "byWinnerCode": {
+        "rebel|leaders": 306,
+        "tang|leaders": 36,
+        "tang|threeCities": 224,
+        "rebel|threeCities": 165,
+        "tang|vp": 22,
+        "rebel|vp": 46,
+        "draw|vp": 1
+      },
+      "yearCounts": {
+        "1": 141,
+        "2": 169,
+        "3": 163,
+        "4": 104,
+        "5": 73,
+        "6": 29,
+        "7": 25,
+        "8": 96
+      },
+      "avgVp": {
+        "tang": 5.83,
+        "rebel": 8.53
+      },
+      "seconds": 76.1
+    },
+    {
+      "key": "both_specialized",
+      "label": "唐朝特化AI vs 叛军特化AI",
+      "games": 2000,
+      "seed": 1,
+      "tang": 766,
+      "rebel": 1231,
+      "draw": 3,
+      "rates": {
+        "tang": 0.383,
+        "rebel": 0.6155,
+        "draw": 0.0015
+      },
+      "byWinnerCode": {
+        "rebel|leaders": 561,
+        "tang|leaders": 92,
+        "tang|threeCities": 622,
+        "rebel|threeCities": 517,
+        "tang|vp": 52,
+        "rebel|vp": 153,
+        "draw|vp": 3
+      },
+      "yearCounts": {
+        "1": 27,
+        "2": 477,
+        "3": 474,
+        "4": 315,
+        "5": 211,
+        "6": 133,
+        "7": 89,
+        "8": 274
+      },
+      "avgVp": {
+        "tang": 6.6585,
+        "rebel": 11.046
+      },
+      "seconds": 224.5
+    }
+  ]
+}

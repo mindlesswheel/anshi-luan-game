@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新手教程 · 安史之乱电子桌游</title>
+<link rel="stylesheet" href="tutorial.css">
+</head>
+<body>
+<div class="backdrop"></div>
+<main class="tutorial">
+  <header class="tut-header">
+    <div class="seal">唐</div>
+    <h1>新手教程</h1>
+    <p class="sub">5 分钟看懂《安史之乱》电子桌游</p>
+    <a class="back-link" href="index.html">← 返回标题</a>
+  </header>
+
+  <nav class="tut-nav">
+    <a href="#goal">① 胜利方式</a>
+    <a href="#turn">② 一回合流程</a>
+    <a href="#play">③ 出牌与三种行动</a>
+    <a href="#battle">④ 战斗</a>
+    <a href="#board">⑤ 棋盘与补给</a>
+    <a href="#tips">⑥ 上手小贴士</a>
+  </nav>
+
+  <!-- 1. 胜利方式 -->
+  <section class="tut-section" id="goal">
+    <h2><span class="num">1</span> 胜利方式（先看这条）</h2>
+    <p class="lead">每年结束，占领洛阳的一方 <b>+1 VP</b>；终年结束时 <b>VP 多者胜</b>。</p>
+    <div class="two-col">
+      <div class="box">
+        <h3>原版 · 8 回合（755–762）</h3>
+        <ul>
+          <li><b>三城胜利</b>：一年结束时，一方同时控制<b>长安、洛阳、范阳</b>，立刻获胜。</li>
+          <li><b>首领条件</b>：李隆基、李亨都不在场上 → <b>叛军胜</b>；安禄山、史思明、安庆绪、史朝义都不在场上 → <b>唐朝胜</b>。</li>
+          <li>第 8 年结束仍无上述胜利：比较 VP，多者胜。</li>
+        </ul>
+      </div>
+      <div class="box history">
+        <h3>历史版 · 9 回合（755–763）</h3>
+        <ul>
+          <li><b>唐朝平定</b>：史朝义败亡（已出场并离场），且唐朝控制<b>长安 + 洛阳</b> → 唐朝胜。</li>
+          <li><b>广德结局</b>：763 年终，唐控两京 → 唐朝胜；叛军仍控制长安或洛阳 → 叛军胜；否则比较 VP。</li>
+          <li>保留「三城同占」作为假想结局；<b>没有</b>原版「双帝不在→叛军胜」。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">记住一句就行：<b>拿 VP、守洛阳；唐朝要保长安 + 洛阳，叛军想夺两京或撑到终局。</b></p>
+  </section>
+
+  <!-- 2. 回合流程 -->
+  <section class="tut-section" id="turn">
+    <h2><span class="num">2</span> 一回合怎么过</h2>
+    <ol class="steps">
+      <li><b>命运卡</b>：翻开本年事件并执行（历史版按年份编年；原版随机）。</li>
+      <li><b>抽牌 · 出牌</b>：双方各抽 4 张（占洛阳 +1；李亨即位后唐朝 +1）。<b>叛军先手</b>，轮流出 1 张牌；没有牌的一方自动跳过，直到双方都没牌。</li>
+      <li><b>战斗</b>：同一地块上双方都有单位时开打；多场战斗由叛军决定先后。</li>
+      <li><b>补给</b>：所有藩镇回到原驻地并 +1 兵；同一地块某方兵力超过 6 时，必须解散超出兵力或每点支付 1 VP。</li>
+      <li><b>年终</b>：洛阳控制方 +1 VP → 检查胜利条件 → 进入下一年。</li>
+    </ol>
+  </section>
+
+  <!-- 3. 出牌 -->
+  <section class="tut-section" id="play">
+    <h2><span class="num">3</span> 出牌与三种行动</h2>
+    <p>点击下方自己的卡牌，会二选一：<b>使用行动点</b>，或<b>作为事件打出</b>（按卡面文字生效）。</p>
+    <p class="note"><b>选目标不用翻列表：</b>可选的己方棋子（或可劝说的藩镇）会在地图上<b>金色高亮</b>，直接点击它即可（多选时选中后变绿）。劝说直接点目标藩镇；征兵点棋子增援，点提示条「完成征兵」结束；多个单位一起移动时逐个点选，再按「确认」。</p>
+    <div class="three-col">
+      <div class="box action-box">
+        <h3>移动</h3>
+        <p>把行动点 <b>n</b> 用来走位：</p>
+        <ul>
+          <li>1 个单位最多走 n 格；或</li>
+          <li>n 个单位各走 1 格到同一地块。</li>
+        </ul>
+        <p class="small">电子版是<b>一步一步走</b>：每步点相邻高亮地块，走 1 格；提示条显示剩余步数，可点「结束移动」。</p>
+        <p class="small">虚线进入后立刻停；进入有敌方单位的地块立刻停；出发时格内有敌人的单位不能动。中立藩镇不挡路。</p>
+      </div>
+      <div class="box action-box">
+        <h3>劝说</h3>
+        <p>选一个还没加入己方的<b>藩镇</b>，掷 1d6：</p>
+        <ul>
+          <li>唐：骰值 ≤ <b>n + 忠诚度</b> 成功</li>
+          <li>叛：骰值 ≤ <b>n − 忠诚度</b> 成功</li>
+        </ul>
+        <p class="small">掷出 1 必成功，6 必失败。成功令藩镇状态向己方移动一格（叛←→中立←→唐）。</p>
+      </div>
+      <div class="box action-box">
+        <h3>征兵</h3>
+        <p>把点数加到任意己方单位（不超兵力上限），或<b>重建</b>已消灭的单位。</p>
+        <ul>
+          <li>行动点 n = 可分配 n 点兵力；</li>
+          <li><b>叛军为 n−1</b>；「饥荒 / 地震」年再 −1。</li>
+          <li>重建按单位卡上的「重建位置」。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">一张牌的行动点只能选 <b>移动 / 劝说 / 征兵 三选一</b>；可以不把点数用完。<br>
+    事件牌标有「作为事件打出时移出游戏」的，用完永久移除；其他牌进弃牌堆，年末洗回。</p>
+  </section>
+
+  <!-- 4. 战斗 -->
+  <section class="tut-section" id="battle">
+    <h2><span class="num">4</span> 战斗：掷骰定胜负</h2>
+    <div class="two-col">
+      <div class="box">
+        <h3>怎么打</h3>
+        <ul>
+          <li>每个单位掷 <b>当前兵力数量</b> 颗六面骰：骰值 + <b>战斗修正</b> ≥ 5 记 1 次命中；<b>掷出 1 必定失败</b>。</li>
+          <li>双方各自计算总命中数。</li>
+          <li>损失 = 对方命中数的兵力；<b>兵力最多的单位先掉</b>（由单位所有者分配）。</li>
+          <li>命中多的一方胜：<b>+1 VP</b>；败方剩余单位退到相邻己方占领地块，无处可退就全灭。</li>
+          <li>双方命中相同 → 再打一轮，直到一方撤退或全灭。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>战斗修正牌</h3>
+        <p>「坚守」「张巡」「猛攻」等可以在出牌阶段指定一个对峙地块，改变该场战斗的命中数（影响撤退判定）。</p>
+        <p class="small">「奇袭」「突破」「铁骑」等则是<b>立刻</b>结算一场战斗。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 棋盘 -->
+  <section class="tut-section" id="board">
+    <h2><span class="num">5</span> 看懂棋子与地块</h2>
+    <div class="two-col">
+      <div class="box">
+        <h3>三种棋子</h3>
+        <ul>
+          <li><span class="dot tang-dot"></span><b>唐军</b>：圆形朱红章</li>
+          <li><span class="dot rebel-dot"></span><b>叛军</b>：深蓝方印</li>
+          <li><span class="dot fz-dot"></span><b>藩镇</b>：六边形（中立 / 唐 / 叛 会变色）</li>
+        </ul>
+        <p class="small">棋子上的字是单位名字首字；<b>鼠标悬停</b>看完整名称、兵力、修正；<b>点击地块</b>看该地全部单位。</p>
+      </div>
+      <div class="box">
+        <h3>占领 / 对峙 / 补给</h3>
+        <ul>
+          <li>地块上只有己方单位、没有敌方 → <b>己方占领</b>；</li>
+          <li>双方都有单位 → <b>对峙</b>；</li>
+          <li>无单位时，保留最近经过/控制的一方。</li>
+          <li>中立藩镇不影响地块归属，也不挡路。</li>
+          <li>补给：藩镇回原驻地并 +1 兵；同一地块某方 &gt;6 兵要「解散超出」或「每点付 1VP」。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 小贴士 -->
+  <section class="tut-section" id="tips">
+    <h2><span class="num">6</span> 上手小贴士</h2>
+    <ul class="tips">
+      <li><b>叛军先手</b>；第一年叛军必抽「清君侧」。</li>
+      <li><b>手牌是暗的</b>：双人同屏只显示当前行动方的手牌；人机对战只显示你自己，对手只显示张数。</li>
+      <li><b>占领洛阳很重要</b>：每年 +1VP，还能让抽牌 +1。</li>
+      <li><b>保护首领</b>：原版双帝/四首领的条件，以及历史版史朝义 + 两京的条件，都会改变胜负。</li>
+      <li>拿不准就<b>悬停</b>棋子看数值；点右上角「<b>规则</b>」看完整规则。</li>
+      <li><b>想保存多个时间点</b>：点顶栏「存档」，可保存 / 读取 / 删除 3 个独立存档槽；每次操作也会自动保存当前进度。</li>
+      <li><b>人机对战</b>：在标题页选择「规则版本 + 你执掌的阵营」后开始；AI 会自动出牌和结算自己的决策。</li>
+      <li><b>远程联机</b>：先双击「启动远程联机服务器.cmd」，再从标题页进入「远程联机」，创建/加入房间（详见大厅页说明）。</li>
+      <li><b>手机端</b>：地图左右滑动查看，点棋子或地名即可；选单位时提示条会固定在屏幕顶部。</li>
+    </ul>
+    <div class="cmp">
+      <p><b>原版</b>：8 回合 755–762 · 命运卡随机 · 原版州镇名 · 首领条件 + 三城条件。</p>
+      <p><b>历史版</b>：9 回合 755–763 · 编年命运（按年份）· 755 年官名 · 唐朝平定 + 广德结局。</p>
+    </div>
+  </section>
+
+  <footer class="tut-footer">
+    <a class="btn" href="original/index.html">原版 · 开始</a>
+    <a class="btn" href="history/index.html">历史版 · 开始</a>
+    <a class="btn ghost" href="index.html">← 返回标题</a>
+  </footer>
+</main>
+</body>
+</html>

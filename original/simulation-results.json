@@ -1,0 +1,49 @@
+{
+  "games": 3000,
+  "startSeed": 1,
+  "tang": 924,
+  "rebel": 2071,
+  "draw": 5,
+  "byCode": {
+    "leaders": 1370,
+    "threeCities": 1368,
+    "vp": 262
+  },
+  "byWinnerCode": {
+    "rebel|leaders": 1278,
+    "tang|leaders": 92,
+    "tang|threeCities": 771,
+    "rebel|threeCities": 597,
+    "rebel|vp": 196,
+    "tang|vp": 61,
+    "draw|vp": 5
+  },
+  "earlyEnd": 2644,
+  "yearCounts": {
+    "1": 534,
+    "2": 588,
+    "3": 596,
+    "4": 392,
+    "5": 256,
+    "6": 176,
+    "7": 102,
+    "8": 356
+  },
+  "vpSum": {
+    "tang": 16723,
+    "rebel": 27649
+  },
+  "rates": {
+    "tang": 0.308,
+    "rebel": 0.6903333333333334,
+    "draw": 0.0016666666666666668
+  },
+  "avgs": {
+    "tang": 0.308,
+    "rebel": 0.6903333333333334,
+    "draw": 0.0016666666666666668,
+    "vpTang": 5.574333333333334,
+    "vpRebel": 9.216333333333333
+  },
+  "seconds": 278.576
+}

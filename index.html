@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安史之乱 · 电子桌游</title>
+<link rel="stylesheet" href="title.css">
+</head>
+<body>
+<div class="backdrop"></div>
+<main class="hub">
+  <header class="hub-header">
+    <div class="hub-seal">唐</div>
+    <h1>安史之乱</h1>
+    <p class="hub-sub">电子桌游 · 卡驱版图对战</p>
+    <p class="hub-years">天宝十四载 — 广德元年　·　755 — 763</p>
+    <p class="hub-quote">「渔阳鼙鼓动地来，惊破霓裳羽衣曲。」</p>
+  </header>
+
+  <div class="hub-tutorial-row">
+    <a class="hub-tutorial" href="tutorial.html">新手教程 · 主要操作与胜利方式 →</a>
+    <a class="hub-tutorial hub-remote-link" href="remote.html">远程联机 · 与好友异地对战 →</a>
+  </div>
+
+  <section class="cards">
+    <a class="card original-card" href="original/index.html">
+      <span class="card-tag">经典规则 · 双人同屏</span>
+      <h2>原版</h2>
+      <p class="card-desc">8 回合（755–762）<br>13 张命运卡 · 28 种策略牌<br>原汁原味的双人卡驱对战</p>
+      <span class="card-cta">进入原版 →</span>
+    </a>
+
+    <a class="card history-card" href="history/index.html">
+      <span class="card-tag">历史化修订 · 双人同屏</span>
+      <h2>历史版</h2>
+      <p class="card-desc">9 回合（755–763）<br>编年命运 · 州郡官名 · 历史化胜负<br>更贴近史实的时间线</p>
+      <span class="card-cta">进入历史版 →</span>
+    </a>
+
+    <div class="card ai-card">
+      <span class="card-tag">单人挑战 · 人机对战</span>
+      <h2>人机对战</h2>
+      <p class="card-desc">选一个规则版本与你要执掌的阵营<br>强化 AI 自动执掌另一方：试算候选并预判对手回应。</p>
+      <div class="ai-form">
+        <label>规则版本
+          <select id="aiVersion">
+            <option value="original">原版 · 8 回合 755–762</option>
+            <option value="history">历史版 · 9 回合 755–763</option>
+          </select>
+        </label>
+        <label>你执掌
+          <select id="aiHuman">
+            <option value="tang">唐朝</option>
+            <option value="rebel">叛军</option>
+          </select>
+        </label>
+        <button class="btn primary" id="aiStart">开始人机对战 →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="hub-footer">
+    <span>原版</span><span class="dot">·</span><span>历史版</span><span class="dot">·</span><span>人机对战</span>
+    <span class="sep"></span>
+    <span class="tip">鼠标悬停棋子看单位详情 · 点击地图看地块</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var startBtn = document.getElementById('aiStart');
+  startBtn.addEventListener('click', function () {
+    var v = document.getElementById('aiVersion').value;
+    var h = document.getElementById('aiHuman').value;
+    var ai = (h === 'tang') ? 'rebel' : 'tang';
+    location.href = v + '/index.html?ai=' + ai;
+  });
+  // 键盘：回车直接开始人机对战
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') startBtn.click();
+  });
+})();
+</script>
+</body>
+</html>

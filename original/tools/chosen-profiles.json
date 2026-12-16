@@ -1,0 +1,19 @@
+{
+  "tang": {
+    "name": "T5_leader",
+    "vp": 7,
+    "leaderOwn": 4,
+    "leaderEnemy": 1.5,
+    "keepLeader": 20,
+    "ownById": { "lilongji": 8, "liheng": 8 }
+  },
+  "rebel": {
+    "name": "R4_troops",
+    "vp": 7,
+    "troops": 0.8,
+    "nodes": 0.2,
+    "leaderOwn": 1,
+    "leaderEnemy": 1.5,
+    "keepLeader": 10
+  }
+}

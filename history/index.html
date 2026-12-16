@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安史之乱 · 电子桌游 · 历史版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="seal">唐</div>
+      <div class="brandtext">
+        <h1>安史之乱</h1>
+        <div class="sub">历史版 · 编年命运 · 755—763</div>
+      </div>
+    </div>
+    <div class="yearblock">
+      <div id="yearLabel">第 1 年</div>
+      <div id="eraLabel">天宝十四载 · 755</div>
+    </div>
+    <div class="vpblock">
+      <div class="vp side-tang"><span class="vplabel">唐</span><b id="vpTang">0</b><small>VP</small></div>
+      <div class="vpsep">·</div>
+      <div class="vp side-rebel"><b id="vpRebel">0</b><small>VP</small><span class="vplabel">叛军</span></div>
+    </div>
+    <div class="topbtns">
+      <a class="btn small" id="btnHome" href="../index.html" title="返回标题页面">返回标题</a>
+      <button class="btn small" id="btnSave" title="存储/读取手动存档">存档</button>
+      <button class="btn small" id="btnRules">规则</button>
+      <button class="btn small ghost" id="btnNew">新游戏</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="boardWrap">
+      <div id="boardScroll">
+        <div id="board">
+          <img id="mapImg" src="map.png" alt="安史之乱地图" draggable="false">
+          <div id="nodeLayer"></div>
+        </div>
+      </div>
+      <div id="hintBar" class="hidden"></div>
+      <div id="legend">
+        <span class="lgkey"><span class="lgpiece tang">唐</span>唐军（圆棋）</span>
+        <span class="lgkey"><span class="lgpiece rebel">叛</span>叛军（方棋）</span>
+        <span class="lgkey"><span class="lgpiece fanzhen">中</span>藩镇（六边棋：中 / 唐 / 叛）</span>
+        <span class="lgnote">每枚棋子 = 一个单位 · 棋面只显示单位名首字（悬停看完整信息，点击看该地全部单位）</span>
+      </div>
+    </section>
+
+    <aside id="sidebar">
+      <div id="phasePanel" class="panel"></div>
+      <div id="regionCard" class="panel"></div>
+      <div id="logPanel" class="panel">
+        <div class="panel-title">战报</div>
+        <div id="logList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="bottom">
+    <div id="handArea">
+      <div id="handTabs"></div>
+      <div id="cards"></div>
+    </div>
+  </footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai-engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/remote.js"></script>
+</body>
+</html>

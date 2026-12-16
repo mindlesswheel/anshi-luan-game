@@ -1,0 +1,126 @@
+/* 安史之乱 · 远程联机大厅 */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; padding: 0; min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #3a3024 0%, #1a1611 62%, #0f0d0a 100%);
+  color: #efe4c8;
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Microsoft YaHei", serif;
+}
+.backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("original/map.png");
+  background-position: center 35%; background-repeat: no-repeat;
+  background-size: min(1400px, 125vw) auto;
+  opacity: .06; filter: sepia(1) saturate(.6) brightness(1.15);
+}
+.remote { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 30px 22px 36px; }
+.rm-header { text-align: center; position: relative; padding: 8px 0 4px; }
+.seal {
+  width: 54px; height: 54px; margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: #a8322a; color: #f7e9cf;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", serif;
+  font-size: 34px; font-weight: 700;
+  box-shadow: inset 0 0 0 2px rgba(255,230,200,.25), 0 5px 16px rgba(0,0,0,.4);
+}
+.rm-header h1 {
+  margin: 0; font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", serif;
+  font-size: 48px; letter-spacing: 7px; color: #f5e6c4; font-weight: 700;
+  text-shadow: 0 4px 16px rgba(0,0,0,.5);
+}
+.rm-header .sub { margin: 6px 0 0; font-size: 14px; color: #c9b98e; letter-spacing: 2px; }
+.back-link {
+  position: absolute; right: 0; top: 8px; color: #c9b98e; font-size: 13px; text-decoration: none;
+  border: 1px solid rgba(201,185,142,.45); border-radius: 6px; padding: 5px 10px; background: rgba(0,0,0,.2);
+}
+.back-link:hover { color: #f5e6c4; border-color: #c9b98e; }
+
+.hidden { display: none !important; }
+.notice {
+  max-width: 880px; margin: 16px auto 0; padding: 16px 22px;
+  background: #fbf5e6; color: #3a2c1c; border: 1px solid #c9b988; border-left: 5px solid #a8322a;
+  border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.notice h2 { margin: 0 0 6px; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 22px; color: #5a2c1c; }
+.notice p { margin: 6px 0; font-size: 14px; line-height: 1.8; }
+.notice ol { margin: 6px 0; padding-left: 22px; font-size: 14px; line-height: 1.9; }
+.notice a { color: #8c2a1e; font-weight: 700; }
+.notice code { background: #eee3c7; padding: 1px 5px; border-radius: 3px; }
+.notice .small { font-size: 12px; color: #6b5b41; }
+
+.entry { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.entry-col, .room-panel {
+  background: linear-gradient(180deg, #fbf5e6 0%, #f3ead4 100%);
+  color: #33291c; border: 1px solid #c9b988; border-radius: 12px;
+  padding: 18px 22px; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.entry-col h2 { margin: 0 0 6px; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 25px; color: #4a331c; }
+.entry-col p { font-size: 13px; line-height: 1.75; color: #5a4a30; }
+.entry-col label { display: block; margin: 12px 0 5px; font-size: 12px; color: #6b5739; letter-spacing: .5px; }
+.entry-col select, .entry-col input, .invite input {
+  display: block; width: 100%; padding: 9px 8px; margin-top: 4px;
+  border: 1px solid #b9a77e; border-radius: 6px; background: #fffdf5;
+  color: #33291c; font-family: inherit; font-size: 14px; outline: none;
+}
+.entry-col input:focus, .entry-col select:focus, .invite input:focus { border-color: #a8322a; box-shadow: 0 0 0 2px rgba(168,50,42,.14); }
+.btn {
+  display: inline-block; text-decoration: none; cursor: pointer;
+  padding: 9px 18px; border-radius: 7px; font-size: 14px; font-weight: 700;
+  border: 1px solid #c9b988; background: #f7efdc; color: #4a331c; font-family: inherit;
+}
+.btn:hover { background: #fff7e0; }
+.btn.primary { background: #a8322a; border-color: #7d231b; color: #fff6e6; }
+.btn.primary:hover { background: #b8433a; }
+.btn.ghost { background: transparent; color: #d8c9a4; border-color: rgba(201,185,142,.5); }
+.btn.ghost:hover { color: #fff5dc; border-color: #c9b98e; }
+.btn.big { padding: 11px 24px; font-size: 15px; }
+.btn.disabled { opacity: .45; pointer-events: none; }
+.entry-col .btn { width: 100%; margin-top: 16px; }
+.err { color: #9c2117 !important; min-height: 1.2em; font-size: 12.5px !important; }
+.small { font-size: 12px !important; color: #6b5b41; }
+
+.room-panel { margin-top: 20px; }
+.room-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.room-label { font-size: 12px; letter-spacing: 2px; color: #7b6a48; }
+.room-code {
+  font-family: "Consolas", "Courier New", monospace; font-size: 42px; font-weight: 700;
+  letter-spacing: 8px; color: #7a251b; line-height: 1.3; user-select: all;
+}
+.room-meta { text-align: right; font-size: 12.5px; color: #6b5739; line-height: 1.9; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 10px; }
+.slot {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border: 1px solid #d3c39e; border-radius: 8px; background: #fffaf0;
+}
+.slot.tang { border-left: 5px solid #a8322a; }
+.slot.rebel { border-left: 5px solid #33456b; }
+.slot .slot-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%; font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: 20px; flex: 0 0 32px;
+}
+.slot.tang .slot-seal { background: #a8322a; color: #fff4e4; }
+.slot.rebel .slot-seal { background: #2c3b5b; color: #f4e4b9; border-radius: 4px; }
+.slot b { display: block; font-size: 14px; }
+.slot .slot-state { font-size: 12px; color: #5e6b56; margin-top: 1px; }
+.slot.waiting { opacity: .55; }
+.slot.me { box-shadow: 0 0 0 2px #c8a24a; background: #fff6dc; }
+.room-status { margin: 8px 0 10px; font-size: 13.5px; color: #5a4527; line-height: 1.7; }
+.invite { margin-top: 8px; padding-top: 10px; border-top: 1px dashed #d0c09a; }
+.invite label { display: block; font-size: 12px; color: #6b5739; }
+.invite input { margin-top: 5px; font-size: 12.5px; color: #56482f; }
+.invite .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+.invite .buttons .btn { padding: 6px 14px; font-size: 13px; }
+#inviteNote { margin: 3px 0 0; line-height: 1.6; }
+.actions { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.fineprint { margin: 12px 0 0; font-size: 12px; line-height: 1.8; color: #6b5b41; }
+.rm-footer { text-align: center; margin-top: 16px; font-size: 12px; color: #9d8e6c; }
+
+@media (max-width: 760px) {
+  .entry { grid-template-columns: 1fr; }
+  .room-code { font-size: 34px; letter-spacing: 6px; }
+  .room-meta { text-align: left; }
+  .rm-header h1 { font-size: 38px; letter-spacing: 4px; }
+  .back-link { position: static; display: inline-block; margin-top: 8px; }
+}

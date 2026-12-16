@@ -1,0 +1,117 @@
+/* 安史之乱 · 新手教程 */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; padding: 0; min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #3a3024 0%, #1a1611 62%, #0f0d0a 100%);
+  color: #33291c;
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Microsoft YaHei", serif;
+}
+.backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("original/map.png");
+  background-position: center 30%; background-repeat: no-repeat;
+  background-size: min(1400px, 125vw) auto;
+  opacity: .06; filter: sepia(1) saturate(.6) brightness(1.15);
+}
+.tutorial {
+  position: relative; z-index: 1;
+  max-width: 1080px; margin: 0 auto; padding: 30px 22px 42px;
+}
+.tut-header { text-align: center; position: relative; padding: 8px 0 4px; }
+.seal {
+  width: 54px; height: 54px; margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: #a8322a; color: #f7e9cf;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", serif;
+  font-size: 34px; font-weight: 700;
+  box-shadow: inset 0 0 0 2px rgba(255,230,200,.25), 0 5px 16px rgba(0,0,0,.4);
+}
+.tut-header h1 {
+  margin: 0; font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", serif;
+  font-size: 48px; letter-spacing: 7px; color: #f5e6c4; font-weight: 700;
+  text-shadow: 0 4px 16px rgba(0,0,0,.5);
+}
+.tut-header .sub { margin: 6px 0 0; font-size: 14px; color: #c9b98e; letter-spacing: 2px; }
+.back-link {
+  position: absolute; right: 0; top: 8px;
+  color: #c9b98e; font-size: 13px; text-decoration: none;
+  border: 1px solid rgba(201,185,142,.45); border-radius: 6px; padding: 5px 10px;
+  background: rgba(0,0,0,.2);
+}
+.back-link:hover { color: #f5e6c4; border-color: #c9b98e; }
+
+.tut-nav {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  margin: 18px 0 8px;
+}
+.tut-nav a {
+  text-decoration: none; color: #d8c9a4; font-size: 12.5px;
+  border: 1px solid rgba(201,185,142,.4); border-radius: 16px;
+  padding: 5px 12px; background: rgba(0,0,0,.18);
+}
+.tut-nav a:hover { color: #fff5dc; border-color: #c9b98e; }
+
+.tut-section {
+  background: linear-gradient(180deg, #fbf5e6 0%, #f3ead4 100%);
+  border: 1px solid #c9b988; border-radius: 12px;
+  padding: 20px 24px 18px; margin-top: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.tut-section h2 {
+  margin: 0 0 10px; font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: 26px; letter-spacing: 2px; color: #4a331c;
+  border-bottom: 1px solid #d8c9a8; padding-bottom: 7px;
+  display: flex; align-items: center; gap: 10px;
+}
+.tut-section h2 .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 27px; height: 27px; border-radius: 50%;
+  background: #a8322a; color: #fff4e4; font-size: 15px; font-family: inherit;
+  flex: 0 0 27px;
+}
+.tut-section h3 { margin: 0 0 6px; font-size: 16px; color: #5a3a1c; }
+.tut-section p { margin: 5px 0; line-height: 1.75; font-size: 14px; }
+.tut-section ul { margin: 4px 0; padding-left: 20px; line-height: 1.8; font-size: 13.5px; }
+.tut-section li { margin: 2px 0; }
+.lead { font-size: 15px !important; }
+.note {
+  margin-top: 10px !important; padding: 8px 11px;
+  background: #f4e8c8; border-left: 4px solid #b08a3e; border-radius: 0 5px 5px 0;
+  font-size: 13px !important; color: #5b4520;
+}
+.small { font-size: 12px !important; color: #6b5b41; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.box {
+  border: 1px solid #d8c9a8; border-radius: 8px; padding: 11px 14px;
+  background: #fffaf0;
+}
+.box.history { border-left: 4px solid #7a5b24; }
+.box.action-box { background: #fff9ee; }
+.steps { margin: 4px 0; padding-left: 22px; line-height: 1.9; font-size: 14px; }
+.steps li { margin: 3px 0; }
+.tips { line-height: 1.95 !important; }
+.cmp { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d0c09a; font-size: 12.5px; color: #5d4c2f; }
+
+.dot { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -1px; }
+.tang-dot { border-radius: 50%; border: 2px solid #8e2318; background: #f8e1d8; }
+.rebel-dot { border-radius: 2px; border: 2px solid #1b2740; background: #2a3755; }
+.fz-dot { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #f2e6c2; box-shadow: inset 0 0 0 2px #a1823b; }
+
+.tut-footer { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.btn {
+  display: inline-block; text-decoration: none; cursor: pointer;
+  padding: 9px 18px; border-radius: 7px; font-size: 14px; font-weight: 700;
+  border: 1px solid #c9b988; background: #f7efdc; color: #4a331c;
+}
+.btn:hover { background: #fff7e0; }
+.btn.ghost { background: transparent; color: #d8c9a4; border-color: rgba(201,185,142,.5); }
+.btn.ghost:hover { color: #fff5dc; }
+
+@media (max-width: 820px) {
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  .tutorial { padding: 20px 14px 30px; }
+  .tut-header h1 { font-size: 38px; letter-spacing: 4px; }
+  .back-link { position: static; display: inline-block; margin-top: 8px; }
+}
