@@ -52,6 +52,8 @@ const BASE_PROFILE = {
   city: { changan: 5, luoyang: 8, fanyang: 5 },
   troops: 0.55,
   nodes: 0.12,
+  draw: 1,
+  northPush: 0,
   leaderOwn: 0.4,
   leaderEnemy: 0.4,
   keepLeader: 2,
@@ -75,6 +77,128 @@ function setProfiles(tangP, rebelP) {
 }
 function getProfiles() { return PROFILES; }
 
+﻿  /* ---------- 多策略 AI：按手牌、位置与兵力动态选择评估权重 ---------- */
+  let MULTI_ON = { tang: true, rebel: true };
+  let STRATEGY_STATS = {};
+  function setMultiStrategy(on, side) {
+    if (side) MULTI_ON[side] = !!on; else { MULTI_ON.tang = MULTI_ON.rebel = !!on; }
+    return MULTI_ON;
+  }
+  function getStrategyStats() { return STRATEGY_STATS; }
+  function resetStrategyStats() { STRATEGY_STATS = {}; }
+
+  const STRATEGY_DEFS = {
+    tang: {
+      guard: { name: '保皇守成', delta: null },
+      advance: { name: '乘胜追击', delta: {
+        vp: 8, city: { changan: 6, luoyang: 10, fanyang: 8 }, troops: 0.68, nodes: 0.16,
+        leaderOwn: 3, leaderEnemy: 3, keepLeader: 12, ownById: { lilongji: 5, liheng: 5 },
+        enemyById: { anlushan: 8, shisiming: 6, anqingxu: 4, shichaoyi: 4 }, northPushLi: 1.2
+      } },
+      contest: { name: '争城断粮', delta: {
+        city: { changan: 6, luoyang: 10, fanyang: 9, xuzhou: 3 }, troops: 0.58, nodes: 0.18
+      } },
+      build: { name: '整军固本', delta: { vp: 6, troops: 0.9, nodes: 0.16, leaderEnemy: 1.2 } }
+    },
+    rebel: {
+      expand: { name: '兵力扩张', delta: null },
+      decap: { name: '斩首夺帅', delta: {
+        vp: 8, troops: 0.62, nodes: 0.15, leaderOwn: 1, leaderEnemy: 4, keepLeader: 10,
+        enemyById: { lilongji: 7, liheng: 3 }, city: { changan: 6, luoyang: 9 }
+      } },
+      guard: { name: '保帅固守', delta: {
+        vp: 8, troops: 0.6, nodes: 0.1, leaderOwn: 4, leaderEnemy: 2, keepLeader: 20,
+        ownById: { anlushan: 7, shisiming: 5, anqingxu: 4, shichaoyi: 4 }
+      } }
+    }
+  };
+
+  function fieldTroops(S, side) {
+    let t = 0;
+    for (const u of S.units) if (u.alive && E.unitOwner(u) === side) t += u.troops;
+    return t;
+  }
+  function leaderUnderThreat(S, side) {
+    const opp = other(side);
+    for (const u of S.units) {
+      if (!u.alive || !u.leader || E.unitOwner(u) !== side) continue;
+      if (E.hasEnemyAt(S, u.node, side)) return true;
+      let ownHere = 0, enemyNear = 0;
+      for (const x of S.units) {
+        if (!x.alive) continue;
+        if (x.node === u.node && E.unitOwner(x) === side) ownHere += x.troops;
+      }
+      for (const e of (D.ADJ[u.node] || [])) {
+        for (const x of S.units) {
+          if (x.alive && x.node === e.to && E.unitOwner(x) === opp) enemyNear += x.troops;
+        }
+      }
+      if (enemyNear > 0 && enemyNear >= Math.max(1, ownHere)) return true;
+    }
+    return false;
+  }
+  function handRoleCounts(ids) {
+    const c = {};
+    for (const id of (ids || [])) c[id] = (c[id] || 0) + 1;
+    return c;
+  }
+  function chooseStrategy(S, side) {
+    const opp = other(side);
+    const me = fieldTroops(S, side), foe = fieldTroops(S, opp);
+    const cnt = handRoleCounts(S.hands[side]);
+    const threat = leaderUnderThreat(S, side);
+    let key = 'guard';
+    if (side === 'tang') {
+      const atk = (cnt.qixi || 0) + (cnt.qiangxingjun || 0) + (cnt.jijie || 0) + (cnt.huijun || 0) + (cnt.tubo || 0);
+      const build = (cnt.yaoyi || 0) + (cnt.huainan || 0) + (cnt.zhongchen || 0) + (cnt.yuzhi || 0) + (cnt.gaoguan || 0) + (cnt.yanzhenqing || 0);
+      if (threat) key = 'guard';
+      else if (me < foe * 0.8) key = 'build';
+      else if (me >= foe * 1.05 && atk > 0) key = 'advance';
+      else if (E.controls(S, 'fanyang') !== 'tang' || E.controls(S, 'luoyang') !== 'tang') key = 'contest';
+      else if (build > 0 || me <= foe * 1.05) key = 'build';
+    } else {
+      const off = (cnt.qingjunce || 0) + (cnt.qiangxi || 0) + (cnt.menggong || 0) + (cnt.tupo || 0) + (cnt.tieji || 0) + (cnt.weixia || 0);
+      // 叛军：只有首领所在格已被敌军压上才转入保帅；否则有进攻手牌时斩首，平时按地缘扩张。
+      let immediateThreat = false;
+      for (const u of S.units) {
+        if (u.alive && u.leader && E.unitOwner(u) === 'rebel' && E.hasEnemyAt(S, u.node, 'rebel')) immediateThreat = true;
+      }
+      if (immediateThreat) key = 'guard';
+      else if (off > 0 && me >= foe * 0.95) key = 'decap';
+      else key = 'expand';
+    }
+    STRATEGY_STATS[side + ':' + key] = (STRATEGY_STATS[side + ':' + key] || 0) + 1;
+    return key;
+  }
+  function strategyProfile(S, side, chosenKey) {
+    const key = chosenKey || chooseStrategy(S, side);
+    const base = PROFILES[side] || BASE_PROFILE;
+    const def = STRATEGY_DEFS[side][key];
+    const d = def && def.delta;
+    if (!d) return base;
+    const p = Object.assign({}, base);
+    for (const k in d) {
+      if (k === 'city' || k === 'ownById' || k === 'enemyById' || k === 'keepById') p[k] = Object.assign({}, base[k] || {}, d[k]);
+      else p[k] = d[k];
+    }
+    return p;
+  }
+  function strategyName(S, side) {
+    return STRATEGY_DEFS[side][chooseStrategy(S, side)].name;
+  }
+
+let FANYANG_DIST = null;
+function fanyangDistances() {
+  if (FANYANG_DIST) return FANYANG_DIST;
+  const dist = { fanyang: 0 };
+  const q = ['fanyang'];
+  while (q.length) {
+    const cur = q.shift();
+    for (const e of D.ADJ[cur]) if (dist[e.to] == null) { dist[e.to] = dist[cur] + 1; q.push(e.to); }
+  }
+  FANYANG_DIST = dist;
+  return dist;
+}
 function evalState(S, side) {
   const lv = E.checkLeaders(S);
   if (lv) {
@@ -105,6 +229,27 @@ function evalState(S, side) {
       const o = E.unitOwner(u);
       if (o === side) v += (wp.ownById[u.id] != null ? wp.ownById[u.id] : wp.leaderOwn);
       else if (o === opp) v -= (wp.enemyById[u.id] != null ? wp.enemyById[u.id] : wp.leaderEnemy);
+    }
+  }
+  // 牌差评估：把下一年可抽策略牌数的差值（城市控制、洛阳、李亨、命运卡修正）计入局面分
+  if (E.yearDrawCounts) { const dc = E.yearDrawCounts(S); v += (dc[side] - dc[opp]) * (wp.draw || 0); }
+  // 北伐进取：郭子仪从九原→单于都护→云中→范阳。
+  // 李光弼开局兵少，先在「乘胜追击」且有 4 兵时才从太原→朔州/赵州→云中/定州→范阳进取，避免过早送将。
+  if (side === 'tang') {
+    const fd = fanyangDistances();
+    if (wp.northPush) {
+      const guo = E.findUnit(S, 'guoziyi');
+      if (guo && guo.alive && E.unitOwner(guo) === 'tang') {
+        const gd = fd[guo.node];
+        if (gd != null) v += (8 - Math.min(8, gd)) * wp.northPush;
+      }
+    }
+    if (wp.northPushLi) {
+      const li = E.findUnit(S, 'liguangbi');
+      if (li && li.alive && E.unitOwner(li) === 'tang' && li.troops >= 4) {
+        const ld = fd[li.node];
+        if (ld != null) v += (8 - Math.min(8, ld)) * wp.northPushLi;
+      }
     }
   }
   return v;
@@ -683,20 +828,6 @@ function eventForeignAuto(S, side, unitId, cost, nodes) {
   return true;
 }
 
-function eventGuoziyiAuto(S) {
-  const nodes = ['lingwu', 'jiuyuan'].filter(function (n) { return E.controls(S, n) === 'tang'; });
-  if (!nodes.length) return false;
-  let best = nodes[0], bs = -Infinity;
-  for (const n of nodes) {
-    const s2 = copyState(S);
-    placeUnit(s2, 'guoziyi', n, E.findUnit(S, 'guoziyi').max);
-    const v = evalState(s2, 'tang');
-    if (v > bs) { bs = v; best = n; }
-  }
-  placeUnit(S, 'guoziyi', best, E.findUnit(S, 'guoziyi').max);
-  return true;
-}
-
 function eventChetuiAuto(S) {
   const nodes = E.contestedNodes(S).filter(function (nid) {
     return E.sideUnitsAt(S, nid, 'tang').length > 0 && E.retreatTargets(S, nid, 'tang').length > 0;
@@ -756,14 +887,14 @@ function eventQingjunceAuto(S) {
 }
 
 function eventJijieAuto(S, side) {
-  const owned = S.units.filter(function (u) { return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side; });
+  const owned = S.units.filter(function (u) { return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side && E.controls(S, u.node) === side; });
   if (owned.length < 2) return false;
   function bestOne(S1, used) {
     const dests = D.NODES.filter(function (n) { return E.controls(S1, n.id) === side; });
     if (!dests.length) return null;
     let best = null, bs = -Infinity;
     for (const u of S1.units) {
-      if (!u.alive || u.type !== 'fanzhen' || E.unitOwner(u) !== side || used.has(u.id)) continue;
+      if (!u.alive || u.type !== 'fanzhen' || E.unitOwner(u) !== side || used.has(u.id) || E.controls(S1, u.node) !== side) continue;
       for (const d of dests) {
         if (d.id === u.node) continue;
         const s2 = copyState(S1);
@@ -806,7 +937,6 @@ function playEventAuto(S, side, cardId) {
     case 'jijie_rebel': return eventJijieAuto(S, side);
     case 'huijun': return eventForeignAuto(S, 'tang', 'huijun', 3, ['changan', 'shanyu']);
     case 'tubo': return eventForeignAuto(S, 'tang', 'tubo', 2, ['changan', 'jingzhou']);
-    case 'guoziyi': return eventGuoziyiAuto(S);
     case 'yanzhenqing': {
       doPersuadeTimesAuto(S, 'tang', 2, 2, 'hebei', false);
       doMoveAuto(S, 'tang', 2);
@@ -937,7 +1067,7 @@ function chooseBestPlayBase(S, side) {
   return best;
 }
 
-function chooseBestPlay(S, side) {
+function chooseBestPlayCore(S, side) {
   const startRng = rngState;
   const hand = S.hands[side];
   const seen = new Set();
@@ -985,7 +1115,7 @@ function chooseBestPlay(S, side) {
   cands.sort(function (a, b) { return b.value - a.value; });
 
   // 强化：对静态评分前 K 个候选做一层「对手最佳回应」预判，避免走出立刻被反杀的棋
-  const LOOKAHEAD_TOP = 4;
+  const LOOKAHEAD_TOP = 8;
   let best = { cardId: cands[0].cardId, mode: cands[0].mode, act: cands[0].act, pay: cands[0].pay };
   let bestScore = -Infinity;
   for (let i = 0; i < cands.length && i < LOOKAHEAD_TOP; i++) {
@@ -1020,6 +1150,25 @@ function chooseBestPlay(S, side) {
   }
   rngState = startRng;
   return best;
+}
+
+// 多策略入口：只在一次决策开始时选择策略，整次搜索都使用同一套评估权重，
+// 避免不同策略的分值尺度不同而无法比较；对局结束后恢复全局 profile。
+function chooseBestPlay(S, side) {
+  if (!MULTI_ON[side]) return chooseBestPlayCore(S, side);
+  const key = chooseStrategy(S, side);
+  const oldProfile = PROFILES[side];
+  const chosen = strategyProfile(S, side, key);
+  let choice;
+  if (chosen === oldProfile) {
+    choice = chooseBestPlayCore(S, side);
+  } else {
+    PROFILES[side] = chosen;
+    try { choice = chooseBestPlayCore(S, side); }
+    finally { PROFILES[side] = oldProfile; }
+  }
+  if (choice) choice.strategy = STRATEGY_DEFS[side][key].name;
+  return choice;
 }
 
 function actionPhaseSim(S) {
@@ -1171,10 +1320,10 @@ function runBatch(n, startSeed) {
 globalThis.AnshiAI = {
   chooseBestPlay: chooseBestPlay, applyApAction: applyApAction, playEventAuto: playEventAuto,
   evalState: evalState, allocateSmart: allocateSmart, chooseRetreat: chooseRetreat,
-  copyState: copyState, seedRng: seedRng, setProfiles: setProfiles, getProfiles: getProfiles,
+  copyState: copyState, seedRng: seedRng, setProfiles: setProfiles, getProfiles: getProfiles, setMultiStrategy: setMultiStrategy, getStrategyStats: getStrategyStats, resetStrategyStats: resetStrategyStats, strategyName: strategyName, chooseStrategy: chooseStrategy,
   makeProfile: makeProfile, BASE_PROFILE: BASE_PROFILE
 };
 // 强化人机对战：唐朝使用经过推演的「保皇守成」评估权重；叛军保留通用权重。
-setProfiles(makeProfile({ name: 'T5_leader_strong', vp: 7, leaderOwn: 4, leaderEnemy: 1.5, keepLeader: 20, ownById: { lilongji: 8, liheng: 8 } }), makeProfile({ name: 'baseline' }));
+setProfiles(makeProfile({ name: 'T5_leader_strong', vp: 7, leaderOwn: 4, leaderEnemy: 1.5, keepLeader: 20, ownById: { lilongji: 8, liheng: 8 }, northPush: 1.2 }), makeProfile({ name: 'baseline' }));
 seedRng((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
 })();

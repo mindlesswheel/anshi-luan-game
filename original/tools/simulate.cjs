@@ -1,4 +1,4 @@
-/* 安史之乱 · AI 对战推演 / Monte Carlo 胜率
+﻿/* 安史之乱 · AI 对战推演 / Monte Carlo 胜率
  *
  * 用法：
  *   node tools/simulate.cjs <对局数> [起始种子] [--out 报告.md] [--json 结果.json]
@@ -701,20 +701,6 @@ function eventForeignAuto(S, side, unitId, cost, nodes) {
   return true;
 }
 
-function eventGuoziyiAuto(S) {
-  const nodes = ['lingwu', 'jiuyuan'].filter(function (n) { return E.controls(S, n) === 'tang'; });
-  if (!nodes.length) return false;
-  let best = nodes[0], bs = -Infinity;
-  for (const n of nodes) {
-    const s2 = copyState(S);
-    placeUnit(s2, 'guoziyi', n, E.findUnit(S, 'guoziyi').max);
-    const v = evalState(s2, 'tang');
-    if (v > bs) { bs = v; best = n; }
-  }
-  placeUnit(S, 'guoziyi', best, E.findUnit(S, 'guoziyi').max);
-  return true;
-}
-
 function eventChetuiAuto(S) {
   const nodes = E.contestedNodes(S).filter(function (nid) {
     return E.sideUnitsAt(S, nid, 'tang').length > 0 && E.retreatTargets(S, nid, 'tang').length > 0;
@@ -774,14 +760,14 @@ function eventQingjunceAuto(S) {
 }
 
 function eventJijieAuto(S, side) {
-  const owned = S.units.filter(function (u) { return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side; });
+  const owned = S.units.filter(function (u) { return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side && E.controls(S, u.node) === side; });
   if (owned.length < 2) return false;
   function bestOne(S1, used) {
     const dests = D.NODES.filter(function (n) { return E.controls(S1, n.id) === side; });
     if (!dests.length) return null;
     let best = null, bs = -Infinity;
     for (const u of S1.units) {
-      if (!u.alive || u.type !== 'fanzhen' || E.unitOwner(u) !== side || used.has(u.id)) continue;
+      if (!u.alive || u.type !== 'fanzhen' || E.unitOwner(u) !== side || used.has(u.id) || E.controls(S1, u.node) !== side) continue;
       for (const d of dests) {
         if (d.id === u.node) continue;
         const s2 = copyState(S1);
@@ -824,7 +810,6 @@ function playEventAuto(S, side, cardId) {
     case 'jijie_rebel': return eventJijieAuto(S, side);
     case 'huijun': return eventForeignAuto(S, 'tang', 'huijun', 3, ['changan', 'shanyu']);
     case 'tubo': return eventForeignAuto(S, 'tang', 'tubo', 2, ['changan', 'jingzhou']);
-    case 'guoziyi': return eventGuoziyiAuto(S);
     case 'yanzhenqing': {
       doPersuadeTimesAuto(S, 'tang', 2, 2, 'hebei', false);
       doMoveAuto(S, 'tang', 2);
@@ -1131,3 +1116,4 @@ module.exports = {
   simulateGame: simulateGame, runBatch: runBatch, evalState: evalState,
   setProfiles: setProfiles, getProfiles: getProfiles, makeProfile: makeProfile, BASE_PROFILE: BASE_PROFILE
 };
+

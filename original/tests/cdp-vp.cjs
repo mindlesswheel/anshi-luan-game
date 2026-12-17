@@ -1,4 +1,4 @@
-/* Edge headless CDP：验证安禄山 3VP / 史思明 2VP 的获得（命运卡 & 战斗消灭） */
+/* Edge headless CDP：验证安禄山 5VP / 史思明 4VP 的获得（命运卡 & 战斗消灭） */
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -65,20 +65,20 @@ async function main() {
   }
 
   // ---- 1. 命运卡 弑亲禽兽：安禄山被移除，唐朝获得其 3VP ----
-  console.log('== 弑亲禽兽 → 安禄山 3VP ==');
+  console.log('== 弑亲禽兽 → 安禄山 5VP ==');
   await reset();
-  await ev("(function(){var a=window.__anshi,s=a.getState();s.fate.draw=['shiqin'].concat(s.fate.draw.filter(function(x){return x!=='shiqin';}));a.render();document.querySelector('[data-act=startYear]').click();return 1;})()");
+  await ev("(function(){var a=window.__anshi,s=a.getState();s.year=3;s.fate.draw=['shiqin'].concat(s.fate.draw.filter(function(x){return x!=='shiqin';}));a.render();document.querySelector('[data-act=startYear]').click();return 1;})()");
   await sleep(400);
   await autoClick(20);
   await sleep(200);
   let v = await ev("(function(){var s=window.__anshi.getState();var g=function(id){return s.units.find(function(u){return u.id===id;});};return {vpTang:s.vp.tang,anAlive:g('anlushan').alive,aqx:g('anqingxu').alive,aqxNode:g('anqingxu').node,phase:s.phase};})()");
   console.log('   ', JSON.stringify(v));
   check(v.anAlive === false, '安禄山离场');
-  check(v.vpTang === 3, '唐朝获得安禄山 3VP，vp.tang=' + v.vpTang);
+  check(v.vpTang === 5, '唐朝获得安禄山 5VP，vp.tang=' + v.vpTang);
   check(v.aqx && v.aqxNode === 'fanyang', '安庆绪置于范阳');
 
-  // ---- 2. 战斗中消灭安禄山：战斗胜利 +1VP，加将领 3VP ----
-  console.log('== 战斗消灭安禄山 → +3VP ==');
+  // ---- 2. 战斗中消灭安禄山：战斗胜利 +1VP，加将领 5VP ----
+  console.log('== 战斗消灭安禄山 → +5VP ==');
   await reset();
   // 先固定骰子：恒为 6 → Tang 2 个单位各 1 命中（2），安禄山 1 骰 +2 = 命中（1）
   await ev("window.__anshi.engine.RNG.rnd = function(){return 0.99;}; 1");
@@ -101,12 +101,12 @@ async function main() {
     await ev("document.querySelector('#modalRoot [data-mbtn=\"" + mi.buttons[pick].i + "\"]').click(); 'x'");
     await sleep(260);
     const st = await ev("(function(){var s=window.__anshi.getState();return {vp:s.vp.tang,anAlive:s.units.find(function(u){return u.id==='anlushan';}).alive};})()");
-    if (st.vp >= 4) { console.log('   VP reached:', JSON.stringify(st)); break; }
+    if (st.vp >= 6) { console.log('   VP reached:', JSON.stringify(st)); break; }
   }
   v = await ev("(function(){var s=window.__anshi.getState();return {vp:s.vp,anAlive:s.units.find(function(u){return u.id==='anlushan';}).alive};})()");
   console.log('   ', JSON.stringify(v));
   check(v.anAlive === false, '安禄山在战斗中被消灭');
-  check(v.vp.tang >= 4, '唐朝获得战斗胜利 1VP + 安禄山 3VP（当前唐 VP=' + v.vp.tang + '）');
+  check(v.vp.tang >= 6, '唐朝获得战斗胜利 1VP + 安禄山 5VP（当前唐 VP=' + v.vp.tang + '）');
 
   console.log('\nPASS ' + pass + '  FAIL ' + fail);
   ws.close(); child.kill();

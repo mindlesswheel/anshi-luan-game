@@ -1,4 +1,4 @@
-/* Edge headless CDP：测试更多事件牌：徭役、高官厚禄、回鹘军、郭子仪、威吓、离间、掠夺、混乱、颜真卿、河北人士、北镇军团 */
+/* Edge headless CDP：测试更多事件牌：徭役、高官厚禄、回鹘军、威吓、离间、掠夺、混乱、颜真卿、河北人士、北镇军团 */
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -128,19 +128,6 @@ async function main() {
   check(v.vp === -3, '唐朝失去 3 VP');
   check(v.tempYear === 2, '回鹘军将在下一年开始移除');
 
-  /* ---------- 郭子仪 ---------- */
-  console.log('\n== 郭子仪 ==');
-  await reset();
-  await setAction('tang', ['guoziyi'], ['shoujian']);
-  await startCardEvent('tang', 'guoziyi');
-  mi = await modalInfo();
-  check(mi && mi.title.indexOf('郭子仪') >= 0, '郭子仪出现放置选择');
-  await clickModalByText('灵武');
-  await sleep(250);
-  v = await ev("(function(){var s=window.__anshi.getState();var u=s.units.find(function(u){return u.id==='guoziyi';});return {alive:u.alive,node:u.node,troops:u.troops,active:s.active};})()");
-  console.log('   ', JSON.stringify(v));
-  check(v.alive && v.node === 'lingwu' && v.troops === 4, '郭子仪满兵力置于灵武');
-
   /* ---------- 威吓 ---------- */
   console.log('\n== 威吓 ==');
   await reset();
@@ -162,7 +149,7 @@ async function main() {
   }
   v = await ev("(function(){var s=window.__anshi.getState();var t=s.units.filter(function(u){return u.alive && window.__anshi.engine.unitOwner(u)==='tang';}).reduce(function(a,u){return a+u.troops;},0);var li=s.units.find(function(u){return u.id==='lilongji';});return {tangTotal:t,active:s.active,liAlive:li.alive};})()");
   console.log('   ', JSON.stringify(v));
-  check(v.tangTotal === 5, '唐朝总兵力由 8 降为 5');
+  check(v.tangTotal === 9, '唐朝总兵力由 12（含开局郭子仪4兵）降为 9');
   check(v.liAlive, '李隆基未被误杀（损失由唐朝分配）');
   check(v.active === 'tang', '威吓后轮换到唐朝');
 

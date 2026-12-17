@@ -72,7 +72,7 @@ async function main() {
   await ev("document.querySelector('.node.targetable[data-node=changan]').click(); 'x'"); await sleep(300);
   let pk = await ev("({n:document.querySelectorAll('.piece.pickable').length, modal:!!document.querySelector('#modalRoot .modal'), hint:document.querySelector('#hintBar').textContent})");
   console.log('   picker:', JSON.stringify(pk));
-  check(pk.n === 6 && !pk.modal, '可移动的 6 个单位直接在地图上高亮（无列表）');
+  check(pk.n === 7 && !pk.modal, '可移动的 7 个单位（含开局九原的郭子仪）直接在地图上高亮（无列表）');
   for (const id of ['liguangbi', 'gaoxianzhi', 'geshuhan']) {
     await ev("document.querySelector('.piece.pickable[data-unit=" + id + "]').click(); 'x'"); await sleep(160);
   }

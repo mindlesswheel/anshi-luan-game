@@ -144,7 +144,7 @@
     /* 唐朝 */
     { id: 'lilongji',   name: '李隆基', type: 'tang', category: 'general', max: 3, mod: -3, start: 'changan',   troops: 1, rebuild: null, leader: true,  note: '唐玄宗 · 不可重建 · 不可解散' },
     { id: 'liheng',     name: '李亨',   type: 'tang', category: 'general', max: 3, mod: -2, start: null,       troops: 0, rebuild: null, leader: true,  note: '唐肃宗 · 由命运卡「玄宗入蜀」加入 · 不可重建' },
-    { id: 'guoziyi',    name: '郭子仪', type: 'tang', category: 'general', max: 4, mod: 2,  start: null,       troops: 0, rebuild: null, note: '由事件「郭子仪」加入 · 不可重建' },
+    { id: 'guoziyi',    name: '郭子仪', type: 'tang', category: 'general', max: 4, mod: 2,  start: 'jiuyuan',  troops: 4, rebuild: null, note: '开局即在九原 · 不可重建' },
     { id: 'liguangbi',  name: '李光弼', type: 'tang', category: 'general', max: 4, mod: 1,  start: 'taiyuan',  troops: 1, rebuild: null, note: '不可重建' },
     { id: 'huijun',     name: '回鹘军', type: 'tang', category: 'general', max: 4, mod: 1,  start: null,       troops: 0, rebuild: null, note: '由事件「回鹘军」加入，下一年开始时移除 · 不可重建' },
     { id: 'tubo',       name: '吐蕃军', type: 'tang', category: 'general', max: 4, mod: -1, start: null,       troops: 0, rebuild: null, note: '由事件「吐蕃军」加入，下一年开始时移除 · 不可重建' },
@@ -154,10 +154,10 @@
     { id: 'geshuhan',   name: '哥舒翰', type: 'tang', category: 'general', max: 3, mod: 0,  start: 'tongguan', troops: 2, rebuild: null, note: '不可重建' },
 
     /* 叛军 */
-    { id: 'anlushan',   name: '安禄山', type: 'rebel', category: 'general', max: 4, mod: 2, start: 'fanyang',  troops: 4, rebuild: null, leader: true, vp: 3, note: '不可重建 · 被消灭时对手获得 3VP' },
-    { id: 'shisiming',  name: '史思明', type: 'rebel', category: 'general', max: 4, mod: 1, start: 'yunzhong', troops: 4, rebuild: null, leader: true, vp: 2, note: '不可重建 · 被消灭时对手获得 2VP' },
-    { id: 'anqingxu',   name: '安庆绪', type: 'rebel', category: 'general', max: 3, mod: 0, start: null,       troops: 0, rebuild: null, leader: true, note: '由命运卡「弑亲禽兽」加入 · 不可重建' },
-    { id: 'shichaoyi',  name: '史朝义', type: 'rebel', category: 'general', max: 3, mod: 0, start: null,       troops: 0, rebuild: null, leader: true, note: '由命运卡「穷途末路」加入 · 不可重建' },
+    { id: 'anlushan',   name: '安禄山', type: 'rebel', category: 'general', max: 4, mod: 2, start: 'fanyang',  troops: 4, rebuild: null, leader: true, vp: 5, note: '不可重建 · 被消灭时对手获得 5VP' },
+    { id: 'shisiming',  name: '史思明', type: 'rebel', category: 'general', max: 4, mod: 1, start: 'yunzhong', troops: 4, rebuild: null, leader: true, vp: 4, note: '不可重建 · 被消灭时对手获得 4VP' },
+    { id: 'anqingxu',   name: '安庆绪', type: 'rebel', category: 'general', max: 3, mod: 0, start: null,       troops: 0, rebuild: null, leader: true, vp: 3, note: '由命运卡「弑亲禽兽」加入 · 不可重建 · 被消灭时对手获得 3VP' },
+    { id: 'shichaoyi',  name: '史朝义', type: 'rebel', category: 'general', max: 3, mod: 0, start: null,       troops: 0, rebuild: null, leader: true, vp: 3, note: '由命运卡「穷途末路」加入 · 不可重建 · 被消灭时对手获得 3VP' },
     { id: 'lulong',     name: '卢龙节度使', type: 'rebel', category: 'general', max: 2, mod: 0, start: 'fanyang', troops: 2, rebuild: 'fanyang', note: '可在范阳重建' },
     { id: 'pinglu',     name: '平卢节度使', type: 'rebel', category: 'general', max: 2, mod: 0, start: 'pingzhou', troops: 2, rebuild: 'yingzhou', note: '可在营州重建' },
     { id: 'yongwang',   name: '永王',   type: 'rebel', category: 'general', max: 3, mod: -1, start: null,       troops: 0, rebuild: null, note: '由命运卡「永王叛乱」加入 · 不可重建' },
@@ -222,10 +222,6 @@
       id: 'tubo', side: 'tang', name: '吐蕃军', ap: 1, copies: 1, permanentEvent: true,
       text: '失去2VP，将吐蕃军（满兵力）放置在长安或泾州（无论长安或泾州是否己方控制），在下一年开始时移除。（作为事件打出时移出游戏）'
     },
-    guoziyi: {
-      id: 'guoziyi', side: 'tang', name: '郭子仪', ap: 3, copies: 1, permanentEvent: true,
-      text: '将郭子仪（满兵力）放置在己方控制的灵武或九原（必须要有，否则无法作为事件打出）。（作为事件打出时移出游戏）'
-    },
     zhangxun: {
       id: 'zhangxun', side: 'tang', name: '张巡', ap: 1, copies: 1, permanentEvent: true,
       text: '指定一场战斗，敌方命中数减三，影响撤退判定。（作为事件打出时移出游戏）'
@@ -245,7 +241,7 @@
 
     jijie: {
       id: 'jijie', side: 'tang', name: '集结', ap: 2, copies: 2,
-      text: '指定任意两个己方藩镇，将其移动至任意己方占领地块。'
+      text: '指定任意两个位于己方占领地块的己方藩镇，将其移动至任意己方占领地块。'
     },
 
     /* 叛军 */
@@ -299,7 +295,7 @@
     },
     jijie_rebel: {
       id: 'jijie_rebel', side: 'rebel', name: '集结', ap: 2, copies: 1,
-      text: '指定任意两个己方藩镇，将其移动至任意己方占领地块。'
+      text: '指定任意两个位于己方占领地块的己方藩镇，将其移动至任意己方占领地块。'
     }
   };
 

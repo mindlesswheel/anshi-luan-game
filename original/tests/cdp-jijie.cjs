@@ -104,6 +104,36 @@ function check(c, m) { if (c) { pass++; console.log('  OK ' + m); } else { fail+
     console.log('  after failed event:', JSON.stringify(afterFail));
     check(afterFail.hand === 1, '事件未生效时卡牌不被消耗（手牌仍为 1）');
 
+    // 只有位于己方占领地块的己方藩镇才是「集结」的合法来源
+    await resetToJijie(3);
+    await ev("(function(){var a=window.__anshi,s=a.getState(),E=a.engine;E.findUnit(s,'fz_henghai').node='fanyang';E.recomputeControl(s);a.render();return 1;})()");
+    await sleep(200);
+    const preRestrict = await ev("(function(){var s=window.__anshi.getState(),E=window.__anshi.engine,u=E.findUnit(s,'fz_henghai');return {owner:E.unitOwner(u),node:u.node,control:E.controls(s,u.node),eligible:s.units.filter(function(x){return x.type==='fanzhen'&&x.alive&&E.unitOwner(x)==='tang'&&E.controls(s,x.node)==='tang';}).map(function(x){return x.id;})};})()");
+    console.log('  restricted setup:', JSON.stringify(preRestrict));
+    check(preRestrict.owner === 'tang' && preRestrict.control !== 'tang' && preRestrict.eligible.length === 2 && preRestrict.eligible.indexOf('fz_henghai') < 0, '构造：横海节度使仍属唐，但所在范阳为对峙（非唐占领），合法来源只有其余2个');
+    await ev("document.querySelector('[data-card=jijie]').click(); 'x'"); await sleep(220);
+    await clickModalByText('作为事件打出'); await sleep(300);
+    const pkRestrict = await ev("(function(){return {pick:[].map.call(document.querySelectorAll('.piece.pickable'),function(x){return x.getAttribute('data-unit');}),hint:document.getElementById('hintBar').textContent};})()");
+    console.log('  restricted picker:', JSON.stringify(pkRestrict).slice(0, 250));
+    check(pkRestrict.pick.length === 2 && pkRestrict.pick.indexOf('fz_henghai') < 0, '不在地块己方占领的横海节度使不可被选中（高亮仅2个合法藩镇）');
+    check(pkRestrict.hint.indexOf('位于己方占领地块') >= 0, '集结提示说明必须在己方占领地块的藩镇');
+    await ev("document.querySelector('[data-act=cancelPick]').click(); 'x'"); await sleep(200);
+    const afterRestrictCancel = await ev("(function(){var s=window.__anshi.getState();return {hand:s.hands.tang.length,active:s.active,modal:!!document.querySelector('#modalRoot .modal')};})()");
+    check(afterRestrictCancel.hand === 1 && afterRestrictCancel.active === 'tang' && !afterRestrictCancel.modal, '取消选择不消耗集结牌');
+
+    // 两个己方藩镇但只有一个在己方占领地块：不能作为事件打出
+    await resetToJijie(2);
+    await ev("(function(){var a=window.__anshi,s=a.getState(),E=a.engine;E.findUnit(s,'fz_chengde').node='fanyang';E.recomputeControl(s);a.render();return 1;})()");
+    await sleep(200);
+    await ev("document.querySelector('[data-card=jijie]').click(); 'x'"); await sleep(220);
+    await clickModalByText('作为事件打出'); await sleep(320);
+    const blocked = await ev("(function(){var m=document.querySelector('#modalRoot .modal');var t=m?m.querySelector('.modal-title'):null;return {title:t?t.textContent:'',body:m?m.textContent:''};})()");
+    console.log('  restricted insufficient modal:', JSON.stringify(blocked).slice(0,300));
+    check(blocked.title.indexOf('无法打出') >= 0 && blocked.body.indexOf('位于己方占领地块') >= 0, '只有1个合法来源藩镇时不能打出并提示需要至少两个位于己方占领地块的己方藩镇');
+    await clickModalByText('确定'); await sleep(200);
+    const afterRestrictFail = await ev("(function(){var s=window.__anshi.getState();return {hand:s.hands.tang.length,active:s.active};})()");
+    check(afterRestrictFail.hand === 1 && afterRestrictFail.active === 'tang', '不满足来源条件时集结牌不消耗、仍为唐朝行动');
+
     console.log('\nPASS ' + pass + '  FAIL ' + fail);
   } finally {
     try { if (ws) ws.close(); } catch (e) {}

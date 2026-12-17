@@ -366,7 +366,7 @@
     return report;
   };
 
-  // 将领 VP：安禄山 3VP、史思明 2VP —— 被消灭离场时，对手获得其 VP 值（解散除外）
+  // 将领 VP：安禄山 5VP、史思明 4VP、安庆绪 3VP、史朝义 3VP —— 被消灭离场时，对手获得其 VP 值（解散除外）
   E.awardKillVP = function (S, u, cause) {
     if (!S || !u || !u.vp) return 0;
     if (cause === 'disband') return 0;
@@ -539,8 +539,13 @@
   /* ---------- 每回合抽牌数 ---------- */
   E.yearDrawCounts = function (S) {
     const c = E.controls(S, 'luoyang');
-    let tang = 4 + (c === 'tang' ? 1 : 0) + (S.flags.liheng ? 1 : 0) + S.flags.drawMod.tang;
-    let rebel = 4 + (c === 'rebel' ? 1 : 0) + S.flags.drawMod.rebel;
+    // 基础抽牌数：双方各 5 张。
+    // 洛阳：控制方 +1；李亨即位后唐朝 +1；城市控制修正与命运卡修正继续叠加。
+    let tang = 5 + (c === 'tang' ? 1 : 0) + (S.flags.liheng ? 1 : 0) + S.flags.drawMod.tang
+      - (E.controls(S, 'changan') === 'rebel' ? 2 : 0)
+      - (E.controls(S, 'xuzhou') === 'rebel' ? 1 : 0);
+    let rebel = 5 + (c === 'rebel' ? 1 : 0) + S.flags.drawMod.rebel
+      - (E.controls(S, 'fanyang') === 'tang' ? 2 : 0);
     if (tang < 0) tang = 0;
     if (rebel < 0) rebel = 0;
     return { tang: tang, rebel: rebel };

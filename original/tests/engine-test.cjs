@@ -85,23 +85,64 @@ S4.regions.fanyang.owner = 'tang';
 // quick hack: use check via cleaning units? checkThreeCities uses controls which checks contested; these regions uncontested but units make control override only via functions? controls just reads region fields
 ok(E.checkThreeCities(S4) && E.checkThreeCities(S4).winner === 'tang', 'three cities tang');
 
-// 将领 VP：安禄山 3VP、史思明 2VP —— 被消灭时对手（唐朝）获得
+// 将领 VP：安禄山 5VP、史思明 4VP、安庆绪 3VP、史朝义 3VP —— 被消灭时对手（唐朝）获得
 const S5 = E.newGame();
-ok(E.findUnit(S5, 'anlushan').vp === 3, 'anlushan has 3 VP');
-ok(E.findUnit(S5, 'shisiming').vp === 2, 'shisiming has 2 VP');
+ok(E.findUnit(S5, 'anlushan').vp === 5, 'anlushan has 5 VP');
+ok(E.findUnit(S5, 'shisiming').vp === 4, 'shisiming has 4 VP');
+ok(E.findUnit(S5, 'anqingxu').vp === 3, 'anqingxu has 3 VP');
+ok(E.findUnit(S5, 'shichaoyi').vp === 3, 'shichaoyi has 3 VP');
 const al = E.findUnit(S5, 'anlushan');
 const vBefore = S5.vp.tang;
 E.applyLosses([al], 4, 'battle', S5);
 ok(!al.alive, 'anlushan eliminated');
-ok(S5.vp.tang === vBefore + 3, 'Tang gains 3 VP on An Lushan elimination, got ' + S5.vp.tang);
+ok(S5.vp.tang === vBefore + 5, 'Tang gains 5 VP on An Lushan elimination, got ' + S5.vp.tang);
 const ss = E.findUnit(S5, 'shisiming');
 E.applyLosses([ss], 4, 'battle', S5);
-ok(S5.vp.tang === vBefore + 5, 'Tang gains +2 more for Shi Siming, got ' + S5.vp.tang);
+ok(S5.vp.tang === vBefore + 9, 'Tang gains +4 more for Shi Siming, got ' + S5.vp.tang);
+const aqx = E.findUnit(S5, 'anqingxu'); aqx.alive = true; aqx.node = 'luoyang'; aqx.troops = 3;
+E.applyLosses([aqx], 3, 'battle', S5);
+ok(!aqx.alive, 'anqingxu eliminated');
+ok(S5.vp.tang === vBefore + 12, 'Tang gains 3 VP on An Qingxu elimination, got ' + S5.vp.tang);
+const scy = E.findUnit(S5, 'shichaoyi'); scy.alive = true; scy.node = 'luoyang'; scy.troops = 3;
+E.applyLosses([scy], 3, 'battle', S5);
+ok(!scy.alive, 'shichaoyi eliminated');
+ok(S5.vp.tang === vBefore + 15, 'Tang gains 3 VP on Shi Chaoyi elimination, got ' + S5.vp.tang);
 const S6 = E.newGame();
 const al6 = E.findUnit(S6, 'anlushan');
 const v6 = S6.vp.tang;
 E.awardKillVP(S6, al6, 'disband');
 ok(S6.vp.tang === v6, 'disband does not grant general VP');
+
+// 基础抽牌数：双方各 5；洛阳 +1、李亨即位后唐 +1、命运卡修正照旧
+const S7 = E.newGame();
+S7.regions.luoyang.contested = true; S7.flags.drawMod = { tang: 0, rebel: 0 }; S7.flags.liheng = false;
+let dc = E.yearDrawCounts(S7);
+ok(dc.tang === 5 && dc.rebel === 5, 'base draw 5 both sides, got ' + JSON.stringify(dc));
+S7.regions.luoyang.contested = false; S7.regions.luoyang.owner = 'tang'; S7.flags.liheng = true;
+dc = E.yearDrawCounts(S7);
+ok(dc.tang === 7 && dc.rebel === 5, 'base 5 + Tang Luoyang 1 + Li Heng 1, got ' + JSON.stringify(dc));
+S7.regions.luoyang.owner = 'rebel'; S7.flags.liheng = false; S7.flags.drawMod = { tang: -1, rebel: -1 };
+dc = E.yearDrawCounts(S7);
+ok(dc.tang === 4 && dc.rebel === 5, 'base 5 with modifiers (Tang -1, Rebel bonus 1 -1), got ' + JSON.stringify(dc));
+
+// 城市控制抽牌修正：叛军占长安唐 -2；叛军占徐州唐 -1；唐占范阳叛 -2（不影响对方，可叠加）
+const S8 = E.newGame();
+S8.regions.luoyang.contested = true; S8.flags.drawMod = { tang: 0, rebel: 0 }; S8.flags.liheng = false;
+let dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 5 && dc8.rebel === 5, 'city-control baseline with Luoyang contested: 5/5, got ' + JSON.stringify(dc8));
+S8.regions.changan.owner = 'rebel'; dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 3 && dc8.rebel === 5, 'rebel-held Changan: Tang -2 only, got ' + JSON.stringify(dc8));
+S8.regions.xuzhou.owner = 'rebel'; dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 2 && dc8.rebel === 5, 'rebel-held Changan+Xuzhou: Tang -2-1, got ' + JSON.stringify(dc8));
+S8.regions.fanyang.owner = 'tang'; dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 2 && dc8.rebel === 3, 'Tang-held Fanyang: rebel -2 only, got ' + JSON.stringify(dc8));
+S8.regions.luoyang.contested = false; S8.regions.luoyang.owner = 'tang'; S8.flags.liheng = true; S8.flags.drawMod = { tang: -1, rebel: 1 };
+dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 3 && dc8.rebel === 4, 'city-control penalties stack with Luoyang/Li Heng/fate mods, got ' + JSON.stringify(dc8));
+S8.regions.changan.contested = true; S8.regions.xuzhou.contested = true; S8.regions.fanyang.contested = true;
+S8.regions.luoyang.contested = true; S8.flags.liheng = false; S8.flags.drawMod = { tang: 0, rebel: 0 };
+dc8 = E.yearDrawCounts(S8);
+ok(dc8.tang === 5 && dc8.rebel === 5, 'contested cities grant no control penalty, got ' + JSON.stringify(dc8));
 
 console.log('\nPASS ' + pass + '  FAIL ' + fail);
 process.exit(fail ? 1 : 0);

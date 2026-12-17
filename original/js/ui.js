@@ -621,6 +621,7 @@
       render(); save();
       return;
     }
+    const aiStrategy = choice.strategy ? '〔' + choice.strategy + '〕' : '';
     if (choice.mode === 'xuanzongruEarly') {
       let xres = null;
       try { xres = E.applyXuanzongruEarly(S, choice.pay); } catch (err) { console.error(err); }
@@ -630,7 +631,7 @@
         render(); save();
         return;
       }
-      E.log(S, '🤖 ' + sideName(side) + ' AI：弃置合计 4 AP 的手牌，提前触发「玄宗入蜀」。', side);
+      E.log(S, '🤖 ' + sideName(side) + ' AI' + aiStrategy + '：弃置合计 4 AP 的手牌，提前触发「玄宗入蜀」。', side);
       render(); save();
       if (S.winner) return;
       if (await checkLeaderVictoryFlow()) return;
@@ -654,7 +655,7 @@
     E.removeCardFromHand(S, side, choice.cardId);
     if (choice.mode === 'event' && def.permanentEvent) E.removeCard(S, side, choice.cardId);
     else E.discardCard(S, side, choice.cardId);
-    E.log(S, '🤖 ' + sideName(side) + ' AI：' + (choice.mode === 'ap' ? '使用「' + def.name + '」的行动点。' : '打出事件「' + def.name + '」。'), side);
+    E.log(S, '🤖 ' + sideName(side) + ' AI' + aiStrategy + '：' + (choice.mode === 'ap' ? '使用「' + def.name + '」的行动点。' : '打出事件「' + def.name + '」。'), side);
     render(); save();
     if (S.winner) return;
     if (await checkLeaderVictoryFlow()) return;
@@ -1767,14 +1768,14 @@
   // 集结：选择两个己方藩镇，再逐个选择己方占领地块作为目的地
   async function eventJijie(side) {
     const ownFz = S.units.filter(function (u) {
-      return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side;
+      return u.alive && u.type === 'fanzhen' && E.unitOwner(u) === side && E.controls(S, u.node) === side;
     });
     if (ownFz.length < 2) {
-      await alertDialog('无法打出「集结」', '需要至少两个己方藩镇才能打出「集结」。');
+      await alertDialog('无法打出「集结」', '需要至少两个位于己方占领地块的己方藩镇才能打出「集结」。');
       return false;
     }
     const picked = await pickUnit(ownFz.map(function (u) { return u.id; }),
-      '<b>集结</b>：点击地图上高亮的己方藩镇，选择 2 个要移动的藩镇',
+      '<b>集结</b>：点击地图上高亮的己方藩镇（必须位于己方占领地块），选择 2 个要移动的藩镇',
       { multi: true, maxPick: 2, minPick: 2 });
     if (!picked) return false;
     const destNodes = controlledNodes(side).slice();
@@ -1830,8 +1831,6 @@
         return await eventForeign('tang', 'huijun', 3, ['changan', 'shanyu'], '回鹘军');
       case 'tubo':
         return await eventForeign('tang', 'tubo', 2, ['changan', 'jingzhou'], '吐蕃军');
-      case 'guoziyi':
-        return await eventGuoziyi();
       case 'yanzhenqing': {
         const a = await doPersuadeTimes('tang', 2, 2, { filter: 'hebei' });
         const nodes = S.units.filter(function (u) { return u.alive && E.unitOwner(u) === 'tang'; });
@@ -1963,24 +1962,6 @@
     return true;
   }
 
-  async function eventGuoziyi() {
-    const okNodes = ['lingwu', 'jiuyuan'].filter(function (n) { return E.controls(S, n) === 'tang'; });
-    if (!okNodes.length) { await alertDialog('无法打出「郭子仪」', '灵武与九原都不是己方（唐朝）占领的地块。'); return false; }
-    let node;
-    if (okNodes.length === 1) node = okNodes[0];
-    else node = await dialog({
-      title: '郭子仪 · 选择放置地点',
-      body: '<p>将郭子仪（满兵力）放置于己方控制的：</p>',
-      buttons: okNodes.map(function (n) { return { label: nodeName(n), value: n }; })
-    });
-    if (!node) return false;
-    const u = E.findUnit(S, 'guoziyi');
-    placeUnit('guoziyi', node, u.max);
-    E.log(S, '郭子仪：唐朝将郭子仪（满兵力）置于 ' + nodeName(node) + '。', 'tang');
-    render();
-    return true;
-  }
-
   /* =========================================================
    *  规则 / 新游戏
    * ========================================================= */
@@ -1989,13 +1970,13 @@
     '<p>游戏共 8 回合，每回合对应历史上的一年（755–762）。双方分别扮演<b>唐朝</b>与<b>叛军</b>（叛军恒为先手）。</p>' +
     '<h4>回合流程</h4><ol>' +
     '<li><b>命运卡</b>：抽取一张命运卡，双方执行其效果。前两回合不会抽到「弑亲禽兽」「永王叛乱」「穷途末路」（它们仍留在牌堆中，之后可抽到）。</li>' +
-    '<li><b>策略牌</b>：双方各抽策略牌（正常 4 张；占领洛阳的玩家 +1；唐朝在李亨即位后 +1）。双方轮流打出一张策略牌或跳过，直到双方都没有策略牌。</li>' +
+    '<li><b>策略牌</b>：双方各抽策略牌（基础 5 张；占领洛阳的玩家 +1；唐朝在李亨即位后 +1；叛军占领长安时唐朝少抽 2 张、占领徐州时唐朝少抽 1 张；唐朝占领范阳时叛军少抽 2 张；再受命运卡增减；第一年叛军必定抽到「清君侧」）。双方轮流打出一张策略牌或跳过，直到双方都没有策略牌。</li>' +
     '<li><b>战斗</b>：同一地块上的双方单位进行战斗（多场战斗由叛军决定顺序）。</li>' +
     '<li><b>补给</b>：所有藩镇回到原位置并各得 1 兵力；同一地块某方兵力超过 6 时，必须解散或每点支付 1 VP。</li>' +
     '<li>所有打出的牌洗回各自牌堆（作为事件打出且标注的牌永久移出游戏）。</li>' +
     '<li>检查胜利条件，进入下一年。</li></ol>' +
     '<h4>特殊行动 · 玄宗入蜀</h4><p>当<b>洛阳不是唐朝占领</b>且<b>李隆基在凤翔</b>时，唐朝玩家可在行动阶段弃置行动点合计<b>恰好为 4</b>的手牌（可多张），提前触发「玄宗入蜀」：李隆基离场，李亨按原效果入场；唐朝<b>改为失去 3 VP</b>（不获得 1 VP），然后移除「玄宗入蜀」命运卡。此行动取代本回合出牌。</p>' +
-    '<h4>单位</h4><p>单位有<b>兵力上限</b>与<b>战斗修正</b>；藩镇另有<b>忠诚度</b>（唐劝说 +忠诚，叛军劝说 −忠诚），有些是河北藩镇。特别的将领单位还有 VP 值：<b>安禄山 3VP、史思明 2VP</b> —— 他们被消灭（战斗、撤退无路可退、事件或命运卡移除）时，对手获得相应 VP；因「解散」离场不算战斗消灭，不给 VP。地图上每个单位是一枚独立棋子：唐军=圆形，叛军=方形，藩镇=六边形。</p>' +
+    '<h4>单位</h4><p>单位有<b>兵力上限</b>与<b>战斗修正</b>；藩镇另有<b>忠诚度</b>（唐劝说 +忠诚，叛军劝说 −忠诚），有些是河北藩镇。特别的将领单位还有 VP 值：<b>安禄山 5VP、史思明 4VP、安庆绪 3VP、史朝义 3VP</b> —— 他们被消灭（战斗、撤退无路可退、事件或命运卡移除）时，对手获得相应 VP；因「解散」离场不算战斗消灭，不给 VP。郭子仪开局即在九原（4 兵力）。地图上每个单位是一枚独立棋子：唐军=圆形，叛军=方形，藩镇=六边形。</p>' +
     '<h4>策略牌</h4><p>打出时可选择：<b>结算事件</b>，或把行动点用于三选一：</p><ul>' +
     '<li><b>移动</b>：一个单位移动 n 个地块，或 n 个单位各移动 1 个地块到同一地块；虚线进入后立刻停止；进入敌方单位所在格立刻停止；出发时格内有敌人的单位不可移动。电子版按<b>一步一步</b>移动：每步点击相邻高亮地块前进 1 格，可点「结束移动」提前停下。</li>' +
     '<li><b>劝说</b>：掷 1d6 ≤ n ± 忠诚度 则成功（1 必成功，6 必失败）；成功使藩镇状态向己方移动一格。</li>' +
@@ -2149,6 +2130,14 @@
         if (def && def.vp != null && u.vp == null) u.vp = def.vp;
         if (def && def.vp != null && u.vp !== def.vp) u.vp = def.vp;
       });
+      // 兼容旧存档：「郭子仪」策略牌已删除；清理旧存档手牌/牌堆中的该牌
+      ['tang', 'rebel'].forEach(function (side) {
+        S.hands[side] = S.hands[side].filter(function (id) { return id !== 'guoziyi'; });
+        ['draw', 'discard', 'removed'].forEach(function (k) {
+          S.decks[side][k] = S.decks[side][k].filter(function (id) { return id !== 'guoziyi'; });
+        });
+      });
+      if (S.flags) delete S.flags.guoziyi;
     }
     bindEvents();
     render();
