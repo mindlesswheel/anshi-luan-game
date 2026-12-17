@@ -569,5 +569,101 @@
     S.currentFate = null;
   };
 
+  /* ---------- 特殊行动：弃 4AP 手牌提前触发「玄宗入蜀」 ---------- */
+  E.xuanzongruEarlyAvailable = function (S) {
+    if (!S || S.phase !== 'action' || S.active !== 'tang' || S.winner) return false;
+    if (E.controls(S, 'luoyang') === 'tang') return false;
+    const li = E.findUnit(S, 'lilongji');
+    if (!li || !li.alive || li.node !== 'fengxiang') return false;
+    if (!S.fate || !S.fate.used || S.fate.used.indexOf('xuanzongru') >= 0) return false;
+    return true;
+  };
+
+  // 返回所有“手牌下标组合”，其行动点合计恰好为 4（同名牌按下标区分）
+  E.xuanzongruEarlyPayments = function (S) {
+    if (!E.xuanzongruEarlyAvailable(S)) return [];
+    const hand = S.hands.tang;
+    const out = [];
+    const chosen = [];
+    function rec(start, sum) {
+      if (sum === 4) { out.push(chosen.slice()); return; }
+      for (let i = start; i < hand.length; i++) {
+        const c = D.STRATEGY[hand[i]];
+        if (!c) continue;
+        if (sum + c.ap > 4) continue;
+        chosen.push(i);
+        rec(i + 1, sum + c.ap);
+        chosen.pop();
+      }
+    }
+    rec(0, 0);
+    return out;
+  };
+
+  E.applyXuanzongruEarly = function (S, handIndices) {
+    if (!E.xuanzongruEarlyAvailable(S)) return { ok: false, reason: '当前不能发动「玄宗入蜀」特殊行动。' };
+    if (!Array.isArray(handIndices) || !handIndices.length) return { ok: false, reason: '未选择要弃置的手牌。' };
+    const hand = S.hands.tang;
+    const seen = {};
+    const uniq = [];
+    for (const raw of handIndices) {
+      const ix = Number(raw);
+      if (!Number.isInteger(ix) || ix < 0 || ix >= hand.length) return { ok: false, reason: '弃牌选择无效。' };
+      if (!seen[ix]) { seen[ix] = true; uniq.push(ix); }
+    }
+    uniq.sort(function (a, b) { return a - b; });
+    const ids = uniq.map(function (i) { return hand[i]; });
+    let total = 0;
+    for (const id of ids) {
+      const c = D.STRATEGY[id];
+      if (!c) return { ok: false, reason: '手牌数据异常。' };
+      total += c.ap;
+    }
+    if (total !== 4) return { ok: false, reason: '所选手牌的行动点合计必须恰好为 4。' };
+    // 弃置作为费用的手牌
+    for (let i = uniq.length - 1; i >= 0; i--) hand.splice(uniq[i], 1);
+    for (const id of ids) E.discardCard(S, 'tang', id);
+
+    // 直接结算「玄宗入蜀」：李隆基离场；唐朝固定改为失去 3VP
+    const li = E.findUnit(S, 'lilongji');
+    if (li.node) E.log(S, li.name + ' 从 ' + (D.NODE_BY_ID && D.NODE_BY_ID[li.node] ? D.NODE_BY_ID[li.node].name : li.node) + ' 离场。');
+    li.alive = false; li.troops = 0; li.node = null; li.deathBy = 'fate';
+    E.awardKillVP(S, li, 'fate');
+    E.recomputeControl(S);
+
+    const lingwuOk = E.controls(S, 'lingwu') === 'tang';
+    let node = 'lingwu';
+    if (!lingwuOk) {
+      // 与命运卡「玄宗入蜀」的失利分支相同：距离长安最近的己方占领地块
+      node = null;
+      const seenN = new Set(['changan']);
+      const q = ['changan'];
+      while (q.length) {
+        const cur = q.shift();
+        if (E.controls(S, cur) === 'tang') { node = cur; break; }
+        for (const e of D.ADJ[cur]) if (!seenN.has(e.to)) { seenN.add(e.to); q.push(e.to); }
+      }
+      if (!node) node = 'changan';
+    }
+    const lh = E.findUnit(S, 'liheng');
+    lh.alive = true; lh.node = node; lh.troops = 1; lh.deathBy = null; lh.disbanded = false;
+    S.vp.tang -= 3;
+    S.flags.liheng = true;
+    E.recomputeControl(S);
+
+    // 移除「玄宗入蜀」命运卡：原版从抽牌堆拿掉；历史版用 used 跳过编年表中的该卡
+    if (S.fate && Array.isArray(S.fate.draw)) {
+      const fi = S.fate.draw.indexOf('xuanzongru');
+      if (fi >= 0) S.fate.draw.splice(fi, 1);
+    }
+    if (S.fate && Array.isArray(S.fate.used) && S.fate.used.indexOf('xuanzongru') < 0) S.fate.used.push('xuanzongru');
+    if (S.currentFate === 'xuanzongru') S.currentFate = null;
+
+    const cardNames = ids.map(function (id) { const c = D.STRATEGY[id]; return '「' + c.name + '」(' + c.ap + 'AP)'; }).join('');
+    E.log(S, '唐朝弃置手牌 ' + (cardNames || '') + '（合计 4 AP），提前触发「玄宗入蜀」：李隆基离场，唐朝失去 3 VP；李亨（1 兵力）置于' + (D.NODE_BY_ID && D.NODE_BY_ID[node] ? D.NODE_BY_ID[node].name : node) + '，并移除「玄宗入蜀」命运卡。', 'fate');
+    return { ok: true, cards: ids.slice(), total: 4, lostVp: 3, lihengNode: node, lingwuOk: lingwuOk };
+  };
+
+
   root.GameEngine = E;
 })(typeof window !== 'undefined' ? window : globalThis);

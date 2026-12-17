@@ -919,6 +919,21 @@ function chooseBestPlayBase(S, side) {
       }
     }
   }
+
+  // 特殊行动：弃置合计 4 AP 手牌，提前触发「玄宗入蜀」
+  if (side === 'tang' && E.xuanzongruEarlyAvailable && E.xuanzongruEarlyAvailable(S)) {
+    const pays = E.xuanzongruEarlyPayments(S);
+    for (const pay of pays) {
+      const snap = rngState;
+      const s2 = copyState(S);
+      let res = null;
+      try { res = E.applyXuanzongruEarly(s2, pay); } catch (e) { res = null; }
+      rngState = snap;
+      if (!res || !res.ok) continue;
+      const v = evalState(s2, side);
+      if (v > bs) { bs = v; best = { mode: 'xuanzongruEarly', pay: pay }; }
+    }
+  }
   return best;
 }
 
@@ -952,12 +967,26 @@ function chooseBestPlay(S, side) {
       if (ok) cands.push({ cardId: cardId, mode: 'event', value: evalState(s2, side) });
     }
   }
+
+  // 特殊行动：弃置合计 4 AP 手牌，提前触发「玄宗入蜀」
+  if (side === 'tang' && E.xuanzongruEarlyAvailable && E.xuanzongruEarlyAvailable(S)) {
+    const pays = E.xuanzongruEarlyPayments(S);
+    for (const pay of pays) {
+      const snap = rngState;
+      const s2 = copyState(S);
+      let res = null;
+      try { res = E.applyXuanzongruEarly(s2, pay); } catch (e) { res = null; }
+      rngState = snap;
+      if (!res || !res.ok) continue;
+      cands.push({ cardId: null, mode: 'xuanzongruEarly', pay: pay, value: evalState(s2, side) });
+    }
+  }
   if (!cands.length) return null;
   cands.sort(function (a, b) { return b.value - a.value; });
 
   // 强化：对静态评分前 K 个候选做一层「对手最佳回应」预判，避免走出立刻被反杀的棋
   const LOOKAHEAD_TOP = 4;
-  let best = { cardId: cands[0].cardId, mode: cands[0].mode, act: cands[0].act };
+  let best = { cardId: cands[0].cardId, mode: cands[0].mode, act: cands[0].act, pay: cands[0].pay };
   let bestScore = -Infinity;
   for (let i = 0; i < cands.length && i < LOOKAHEAD_TOP; i++) {
     const cand = cands[i];
@@ -966,7 +995,7 @@ function chooseBestPlay(S, side) {
       rngState = startRng;
       const s2 = copyState(S);
       let ok = false;
-      try { ok = cand.mode === 'ap' ? applyApAction(s2, side, cand.act) : playEventAuto(s2, side, cand.cardId); } catch (e) { ok = false; }
+      try { if (cand.mode === 'xuanzongruEarly') { const xr = E.applyXuanzongruEarly(s2, cand.pay); ok = !!(xr && xr.ok); } else if (cand.mode === 'ap') { ok = applyApAction(s2, side, cand.act); } else { ok = playEventAuto(s2, side, cand.cardId); } } catch (e) { ok = false; }
       if (ok) {
         const opp = other(side);
         if (s2.hands[opp].length) {
@@ -974,7 +1003,7 @@ function chooseBestPlay(S, side) {
           if (oc) {
             const s3 = copyState(s2);
             let ok2 = false;
-            try { ok2 = oc.mode === 'ap' ? applyApAction(s3, opp, oc.act) : playEventAuto(s3, opp, oc.cardId); } catch (e) { ok2 = false; }
+            try { if (oc.mode === 'xuanzongruEarly') { const xr = E.applyXuanzongruEarly(s3, oc.pay); ok2 = !!(xr && xr.ok); } else if (oc.mode === 'ap') { ok2 = applyApAction(s3, opp, oc.act); } else { ok2 = playEventAuto(s3, opp, oc.cardId); } } catch (e) { ok2 = false; }
             if (ok2) {
               const replyValue = evalState(s3, side);
               score = 0.65 * cand.value + 0.35 * replyValue;
@@ -986,7 +1015,7 @@ function chooseBestPlay(S, side) {
     }
     if (score > bestScore) {
       bestScore = score;
-      best = { cardId: cand.cardId, mode: cand.mode, act: cand.act };
+      best = { cardId: cand.cardId, mode: cand.mode, act: cand.act, pay: cand.pay };
     }
   }
   rngState = startRng;

@@ -290,6 +290,15 @@
       html += '<div class="turn-banner ' + side + '">' + sideName(side) + '回合 · 请打出一张策略牌</div>';
       html += '<p class="muted">点击下方手牌，选择「使用行动点」或「作为事件打出」。</p>';
       html += '<div class="handcounts"><span class="tg">唐 ' + S.hands.tang.length + ' 张</span> · <span class="rb">叛 ' + S.hands.rebel.length + ' 张</span></div>';
+      if (S.active === 'tang' && (!AI_SIDE || AI_SIDE !== 'tang') && (!REMOTE_SIDE || REMOTE_SIDE === 'tang') && E.xuanzongruEarlyAvailable(S)) {
+        const xrzPays = E.xuanzongruEarlyPayments(S);
+        html += '<div class="fate-trigger" id="xrzTriggerBox">' +
+          '<div class="panel-title">玄宗入蜀 · 特殊行动</div>' +
+          '<p class="muted">洛阳不是唐朝占领，且李隆基在凤翔。可弃置行动点合计恰好为 4 的手牌（可多张），提前触发「玄宗入蜀」：李隆基离场，李亨按原效果入场；唐朝改为失去 3 VP，并移除该命运卡。</p>' +
+          '<button class="btn primary big" data-act="xuanzongruEarly" id="btnXuanzongruEarly"' + (xrzPays.length && !busy && !picker ? '' : ' disabled') + '>弃 4 AP 手牌 · 提前触发「玄宗入蜀」</button>' +
+          (xrzPays.length ? '' : '<p class="muted">手牌行动点不足以合计为 4，暂时无法发动。</p>') +
+          '</div>';
+      }
     } else if (S.phase === 'battle') {
       html += '<p class="muted">战斗阶段：结算所有对峙地块的战斗。</p>';
     } else if (S.phase === 'supply') {
@@ -612,6 +621,22 @@
       E.log(S, '🤖 ' + sideName(side) + ' 没有可用动作，弃掉「' + (D.STRATEGY[id] ? D.STRATEGY[id].name : id) + '」。', side);
       S.active = E.other(side);
       render(); save();
+      return;
+    }
+    if (choice.mode === 'xuanzongruEarly') {
+      let xres = null;
+      try { xres = E.applyXuanzongruEarly(S, choice.pay); } catch (err) { console.error(err); }
+      if (!xres || !xres.ok) {
+        E.log(S, '🤖 ' + sideName(side) + ' AI 的特殊行动未能生效，换手。', side);
+        S.active = E.other(side);
+        render(); save();
+        return;
+      }
+      E.log(S, '🤖 ' + sideName(side) + ' AI：弃置合计 4 AP 的手牌，提前触发「玄宗入蜀」。', side);
+      render(); save();
+      if (S.winner) return;
+      if (await checkLeaderVictoryFlow()) return;
+      await continueAfterCardFlow();
       return;
     }
     let ok = false;
@@ -1180,6 +1205,77 @@
         break;
     }
     render(); save();
+  }
+
+  /* ---------- 特殊行动：提前触发「玄宗入蜀」 ---------- */
+  function chooseXuanzongruEarlyPayment() {
+    const hand = S.hands.tang;
+    return new Promise(function (resolve) {
+      const root = document.getElementById('modalRoot');
+      const rows = hand.map(function (id, i) {
+        const c = D.STRATEGY[id];
+        return '<label class="checkrow"><input type="checkbox" data-xrz-card="' + i + '"> ' +
+          esc(c.name) + ' <small>行动点 ' + c.ap + '</small></label>';
+      }).join('');
+      root.innerHTML = '<div class="overlay"><div class="modal xrz-pay-modal" role="dialog">' +
+        '<div class="modal-title">弃置手牌 · 提前触发「玄宗入蜀」</div>' +
+        '<div class="modal-body"><p class="muted">勾选要弃置的手牌，行动点合计必须恰好为 <b>4</b>；可以同时选择多张。</p>' +
+        '<div class="checklist">' + rows + '</div>' +
+        '<p class="xrz-total">已选行动点：<b id="xrzPayTotal">0</b> / 4</p>' +
+        '<p class="muted">确认后：李隆基离场，李亨（1 兵力）入场；唐朝改为失去 3 VP，然后移除「玄宗入蜀」命运卡，并由对方继续行动。</p></div>' +
+        '<div class="modal-actions"><button class="btn primary" id="xrzPayConfirm" disabled>确认弃置（0/4）</button>' +
+        '<button class="btn ghost" id="xrzPayCancel">取消</button></div></div></div>';
+      const boxes = $$('[data-xrz-card]', root);
+      const totalEl = $('#xrzPayTotal', root);
+      const okBtn = $('#xrzPayConfirm', root);
+      function paymentTotal() {
+        let total = 0;
+        boxes.forEach(function (cb) {
+          if (cb.checked) total += D.STRATEGY[hand[+cb.getAttribute('data-xrz-card')]].ap;
+        });
+        return total;
+      }
+      function refresh() {
+        const total = paymentTotal();
+        totalEl.textContent = String(total);
+        okBtn.textContent = '确认弃置（' + total + '/4）';
+        okBtn.disabled = total !== 4;
+      }
+      boxes.forEach(function (cb) { cb.addEventListener('change', refresh); });
+      okBtn.addEventListener('click', function () {
+        if (paymentTotal() !== 4) return;
+        const picked = [];
+        boxes.forEach(function (cb) { if (cb.checked) picked.push(+cb.getAttribute('data-xrz-card')); });
+        if (!picked.length) return;
+        root.innerHTML = '';
+        resolve(picked);
+      });
+      $('#xrzPayCancel', root).addEventListener('click', function () { root.innerHTML = ''; resolve(null); });
+    });
+  }
+
+  async function xuanzongruEarlyFlow() {
+    if (!E.xuanzongruEarlyAvailable(S)) {
+      await alertDialog('无法发动', '需要处于唐朝行动阶段、洛阳不是唐朝占领、李隆基在凤翔，且「玄宗入蜀」命运卡尚未结算。');
+      return;
+    }
+    if (!E.xuanzongruEarlyPayments(S).length) {
+      await alertDialog('无法发动', '手牌中没有行动点合计恰好为 4 的组合。');
+      return;
+    }
+    const picked = await chooseXuanzongruEarlyPayment();
+    if (!picked) return;
+    const res = E.applyXuanzongruEarly(S, picked);
+    if (!res || !res.ok) {
+      await alertDialog('无法发动', esc((res && res.reason) || '结算失败。'));
+      return;
+    }
+    render(); save();
+    await alertDialog('玄宗入蜀 · 提前触发',
+      '已弃置合计 4 行动点的手牌。李隆基离场，唐朝失去 3 VP；李亨（1 兵力）置于' + esc(nodeName(res.lihengNode)) + '。并移除「玄宗入蜀」命运卡。');
+    if (S.winner) return;
+    if (await checkLeaderVictoryFlow()) return;
+    await continueAfterCardFlow();
   }
 
   function dealYearCards() {
@@ -1917,6 +2013,7 @@
     '<li><b>补给</b>：所有藩镇回到原位置并各得 1 兵力；同一地块某方兵力超过 6 时，必须解散或每点支付 1 VP。</li>' +
     '<li>所有打出的牌洗回各自牌堆（作为事件打出且标注的牌永久移出游戏）。</li>' +
     '<li>检查胜利条件，进入下一年。</li></ol>' +
+    '<h4>特殊行动 · 玄宗入蜀</h4><p>当<b>洛阳不是唐朝占领</b>且<b>李隆基在凤翔</b>时，唐朝玩家可在行动阶段弃置行动点合计<b>恰好为 4</b>的手牌（可多张），提前触发「玄宗入蜀」：李隆基离场，李亨按原效果入场；唐朝<b>改为失去 3 VP</b>（不获得 1 VP），然后移除「玄宗入蜀」命运卡。此行动取代本回合出牌。</p>' +
     '<h4>单位</h4><p>单位有<b>兵力上限</b>与<b>战斗修正</b>；藩镇另有<b>忠诚度</b>（唐劝说 +忠诚，叛军劝说 −忠诚），有些是河北藩镇。特别的将领单位还有 VP 值：<b>安禄山 3VP、史思明 2VP</b> —— 他们被消灭（战斗、撤退无路可退、事件或命运卡移除）时，对手获得相应 VP；因「解散」离场不算战斗消灭，不给 VP。地图上每个单位是一枚独立棋子：唐军=圆形，叛军=方形，藩镇=六边形。</p>' +
     '<h4>策略牌</h4><p>打出时可选择：<b>结算事件</b>，或把行动点用于三选一：</p><ul>' +
     '<li><b>移动</b>：一个单位移动 n 个地块，或 n 个单位各移动 1 个地块到同一地块；虚线进入后立刻停止；进入敌方单位所在格立刻停止；出发时格内有敌人的单位不可移动。电子版按<b>一步一步</b>移动：每步点击相邻高亮地块前进 1 格，可点「结束移动」提前停下。</li>' +
@@ -2008,6 +2105,9 @@
         newGameConfirmed();
       } else if (act === 'rules') {
         showRules();
+      } else if (act === 'xuanzongruEarly') {
+        if (busy || picker) return;
+        withBusy(async function () { await xuanzongruEarlyFlow(); });
       }
     });
 
